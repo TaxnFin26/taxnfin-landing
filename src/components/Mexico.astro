@@ -1,0 +1,89 @@
+---
+/** Lo fiscal mexicano, con piezas tomadas de los módulos CFDI y Planeación Fiscal de la app. */
+import Icon from './Icon.astro';
+import { mxn } from '../data/demo';
+---
+
+<section class="sec" id="fiscal">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Hecho para México</p>
+      <h2>Pensado para el SAT desde el primer día</h2>
+      <p class="sub">CFDI, regímenes, IVA, retenciones y tipo de cambio como funcionan aquí.</p>
+    </div>
+
+    <div class="mx-grid">
+      <article class="mx-card mx-wide rv">
+        <div class="tf mx-ui" aria-hidden="true">
+          <table class="tf-table">
+            <thead>
+              <tr><th class="opt">UUID</th><th class="opt">Tipo</th><th>Emisor</th><th class="num">Total (MXN)</th><th class="opt">Conciliación</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="tf-mono muted opt">6F1A2B3C-4D5...<span class="tf-tag gray">XML</span></td>
+                <td class="opt"><span class="tf-tag green">↑ Ingreso</span></td>
+                <td class="strong">Distribuidora del Norte<small class="tf-mono">EKU9003173C9</small><small class="tf-mono m-only">6F1A2B3C-4D5...</small></td>
+                <td class="num tf-mono c-green">+{mxn(48_720)}</td>
+                <td class="opt"><span class="tf-tag green">Conciliado</span></td>
+              </tr>
+              <tr>
+                <td class="tf-mono muted opt">A71B04CE-5D2...<span class="tf-tag gray">XML</span></td>
+                <td class="opt"><span class="tf-tag red">↓ Egreso</span></td>
+                <td class="strong">Transportes Mitras<small class="tf-mono">URE180429TM6</small><small class="tf-mono m-only">A71B04CE-5D2...</small></td>
+                <td class="num tf-mono c-red">-{mxn(27_144)}</td>
+                <td class="opt"><span class="tf-tag yellow">Pend. Conciliar</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <span class="sample">Datos de ejemplo</span>
+        </div>
+        <h3>CFDI emitidos y recibidos</h3>
+        <p>Cada factura con su UUID, RFC y estado de conciliación.</p>
+      </article>
+
+      <article class="mx-card rv">
+        <div class="tf mx-ui" aria-hidden="true">
+          <p class="mx-l">Régimen fiscal de la empresa (catálogo SAT)</p>
+          <p class="mx-opt on"><b class="tf-mono">601</b> General de Ley Personas Morales</p>
+          <p class="mx-opt"><b class="tf-mono">626</b> Régimen Simplificado de Confianza</p>
+          <p class="mx-opt"><b class="tf-mono">612</b> Personas Físicas con Actividades Empresariales</p>
+        </div>
+        <h3>Tu régimen fiscal</h3>
+        <p>Persona moral, RESICO o persona física con actividad empresarial.</p>
+      </article>
+
+      <article class="mx-card rv">
+        <div class="tf mx-ui" aria-hidden="true">
+          <p class="mx-bar"><span>IVA trasladado</span><b class="tf-mono">{mxn(297_600, 0)}</b><i><i style="width:100%"></i></i></p>
+          <p class="mx-bar g"><span>IVA acreditable</span><b class="tf-mono">{mxn(224_100, 0)}</b><i><i style="width:75%"></i></i></p>
+          <p class="mx-total"><span>IVA por pagar</span><b class="tf-mono">{mxn(73_500, 0)}</b></p>
+          <span class="sample">Datos de ejemplo</span>
+        </div>
+        <h3>IVA 16, 8, 0 y exento</h3>
+        <p>Trasladado contra acreditable sobre lo cobrado y pagado.</p>
+      </article>
+
+      <article class="mx-card rv">
+        <div class="tf mx-ui" aria-hidden="true">
+          <p class="mx-kv"><span>ISR retenido por clientes</span><b class="tf-mono">{mxn(26_816, 0)}</b><em class="tf-tag green">a favor</em></p>
+          <p class="mx-kv"><span>IVA retenido por clientes</span><b class="tf-mono">{mxn(9_800, 0)}</b><em class="tf-tag green">a favor</em></p>
+          <p class="mx-kv"><span>ISR retenido a proveedores</span><b class="tf-mono">{mxn(4_250, 0)}</b><em class="tf-tag amber">a enterar</em></p>
+          <span class="sample">Datos de ejemplo</span>
+        </div>
+        <h3>Retenciones</h3>
+        <p>Lo que te retienen y lo que retienes, separado.</p>
+      </article>
+
+      <article class="mx-card rv">
+        <div class="tf mx-ui" aria-hidden="true">
+          <p class="mx-fx"><span class="tf-mono">USD → MXN</span><b class="tf-mono">18.4215</b><em class="tf-tag blue">banxico</em></p>
+          <p class="mx-note">Compara el TC de cada CFDI contra el FIX oficial publicado por Banxico.</p>
+          <span class="sample">Datos de ejemplo</span>
+        </div>
+        <h3>Tipo de cambio Banxico</h3>
+        <p>Facturas en dólares convertidas con el FIX oficial.</p>
+      </article>
+    </div>
+  </div>
+</section>

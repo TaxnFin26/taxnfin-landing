@@ -1,0 +1,198 @@
+/* TaxnFin — tokens del design system (../TaxnFin/TaxnFin/tokens.css). Fuentes servidas desde /fonts. */
+:root, [data-theme="claro"] {
+  --amarillo: #fcc139; /* Amarillo TaxnFin (el color del logotipo). Logotipo, botón primario, la pestaña, acentos y la serie destacada en gráficas. Nunca es color de texto sobre blanco (1.6:1). Lo que va encima se escribe en tinta (10.6:1). */
+  --amarillo-600: #eaa821; /* Derivado. Hover y estado presionado del botón primario. Texto encima: tinta. */
+  --amarillo-200: #fee6a8; /* Derivado. Fondos de bloques destacados y resaltado de filas. Texto encima: tinta (14.1:1) o amarillo-800 (6.8:1). */
+  --amarillo-100: #fff5dc; /* Derivado. Fondo de avisos de atención, etiquetas y secciones cálidas. Texto encima: tinta (16:1) o amarillo-800 (7.7:1). */
+  --amarillo-700: #8a5b00; /* Derivado. Enlaces y texto de acento sobre blanco (5.9:1) o amarillo-100 (5.4:1). */
+  --amarillo-800: #6b4600; /* Derivado. Texto de estado 'atención' sobre amarillo-100 (7.7:1) o amarillo-200 (6.8:1). */
+  --tinta: #1c1a17; /* Negro cálido de la marca. Texto principal sobre blanco (17.4:1), gris-100 y cualquier amarillo; fondo de piezas oscuras donde el logo va en amarillo. */
+  --gris-700: #4a463f; /* Texto secundario sobre blanco (9.4:1) o gris-100 (8.5:1). */
+  --gris-500: #6e695f; /* Texto tenue, ayudas de formulario y bordes de controles. Sobre blanco 5.5:1, sobre gris-100 5:1. */
+  --gris-300: #d9d4ca; /* Solo decorativo: divisores y bordes de tarjetas (1.5:1). Nunca para texto ni para el borde de un campo. */
+  --gris-100: #f6f4f0; /* Superficie alterna: fondos de sección, tablas cebra, estado deshabilitado. */
+  --blanco: #ffffff; /* Fondo principal y texto sobre tinta, éxito, error e info. */
+  --exito: #1e7a4c; /* Semántico. Saldos positivos, conciliado, pagado. Texto sobre blanco (5.3:1) o exito-100 (4.6:1); blanco encima 5.3:1. */
+  --exito-100: #e3f3ea; /* Semántico. Fondo de etiquetas y avisos de éxito. Texto encima: exito o tinta. */
+  --error: #c0362c; /* Semántico. Saldos negativos, vencido, errores de validación. Texto sobre blanco (5.5:1) o error-100 (4.6:1). */
+  --error-100: #fbe6e3; /* Semántico. Fondo de etiquetas y avisos de error. Texto encima: error o tinta. */
+  --info: #1f5fa8; /* Semántico. Información neutral y estados en proceso. Texto sobre blanco (6.4:1) o info-100 (5.4:1). */
+  --info-100: #e3edf8; /* Semántico. Fondo de etiquetas y avisos informativos. Texto encima: info o tinta. */
+  --fondo: var(--blanco); /* Rol. Fondo de página. */
+  --superficie: var(--gris-100); /* Rol. Fondo de secciones y tarjetas secundarias. */
+  --texto: var(--tinta); /* Rol. Texto principal sobre fondo y superficie. */
+  --texto-secundario: var(--gris-700); /* Rol. Texto de apoyo sobre fondo y superficie. */
+  --texto-tenue: var(--gris-500); /* Rol. Notas, ayudas y metadatos sobre fondo y superficie. */
+  --borde: var(--gris-300); /* Rol. Divisores y contorno de tarjetas (decorativo). */
+  --borde-control: var(--gris-500); /* Rol. Borde de campos y controles (3:1 o más). */
+  --primario: var(--amarillo); /* Rol. Acción principal. Una por vista. */
+  --sobre-primario: var(--tinta); /* Rol. Texto e íconos sobre primario. */
+  --enlace: var(--amarillo-700); /* Rol. Enlaces en texto corrido sobre fondo. */
+  --foco: var(--tinta); /* Rol. Anillo de foco de teclado: 2 px sólido con 2 px de separación. */
+  --sombra-sm: 0 1px 2px rgba(28, 26, 23, 0.08); /* Tarjetas sobre superficie. */
+  --sombra-md: 0 8px 24px rgba(28, 26, 23, 0.12); /* Menús, modales y elementos flotantes. */
+}
+:root {
+  --espacio-1: 4px; /* Separación mínima: ícono y texto. */
+  --espacio-2: 8px; /* Dentro de componentes pequeños, entre etiquetas. */
+  --espacio-3: 12px; /* Entre campos relacionados, padding de avisos. */
+  --espacio-4: 16px; /* Padding de tarjetas compactas y botones pequeños. */
+  --espacio-5: 24px; /* Padding de tarjetas, padding horizontal de botones. */
+  --espacio-6: 32px; /* Entre bloques dentro de una sección. */
+  --espacio-7: 48px; /* Entre secciones en móvil. */
+  --espacio-8: 64px; /* Entre secciones en escritorio. */
+  --espacio-9: 96px; /* Márgenes de héroes y portadas. */
+  --radio-sm: 6px; /* Etiquetas cuadradas, barras de gráficas, casillas. */
+  --radio-md: 10px; /* Botones, campos y avisos. */
+  --radio-lg: 16px; /* Tarjetas y la pestaña. */
+  --radio-xl: 24px; /* Contenedores grandes, modales y piezas de redes. */
+  --radio-pill: 999px; /* Etiquetas de estado (chips). */
+  --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --text-display: 800 56px/60px var(--font-sans); /* Portadas, héroes de landing y piezas de campaña. Una por pieza. */
+  --text-h1: 700 40px/48px var(--font-sans); /* Título de página o de sección principal. */
+  --text-h2: 700 32px/40px var(--font-sans); /* Títulos de sección. */
+  --text-h3: 600 24px/32px var(--font-sans); /* Subtítulos y títulos de tarjeta grande. */
+  --text-h4: 600 20px/28px var(--font-sans); /* Títulos de tarjeta y de módulo. */
+  --text-cuerpo-lg: 400 18px/28px var(--font-sans); /* Entradillas y texto de landing. */
+  --text-cuerpo: 400 16px/24px var(--font-sans); /* Texto corrido por defecto. */
+  --text-cuerpo-sm: 400 14px/20px var(--font-sans); /* Texto de interfaz, tablas y tarjetas. */
+  --text-etiqueta: 600 12px/16px var(--font-sans); /* Sobretítulos y pestañas. Siempre en MAYÚSCULAS (text-transform: uppercase). */
+  --text-nota: 400 12px/16px var(--font-sans); /* Notas al pie, leyendas de gráficas y textos legales. */
+  --text-boton: 600 15px/20px var(--font-sans); /* Botones y acciones. */
+  --text-cifra-xl: 600 40px/44px var(--font-sans); /* Indicadores principales (KPI). Con cifras tabulares: font-variant-numeric: tabular-nums. */
+  --text-cifra: 600 20px/28px var(--font-sans); /* Montos en tarjetas y totales. Cifras tabulares. */
+  --text-tabla: 500 14px/20px var(--font-sans); /* Celdas numéricas en tablas. Cifras tabulares, alineadas a la derecha. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 56px;
+  line-height: 60px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h4 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.cuerpo-lg {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.cuerpo {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.cuerpo-sm {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.etiqueta {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.nota {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.boton {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.cifra-xl {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cifra {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.tabla {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}

@@ -1,0 +1,199 @@
+---
+import Icon from './Icon.astro';
+---
+
+<section class="sec" id="demo">
+  <div class="wrap">
+    <div class="demo rv">
+      <div class="demo-copy">
+        <p class="eyebrow">Demo de 30 minutos</p>
+        <h2>Tu siguiente decisión merece datos reales</h2>
+        <p class="sub">Cuéntanos de tu PyME y agenda una demo de 30 minutos con tus propios números.</p>
+        <ul class="checks checks-lg">
+          <li><Icon name="check" />Sin costo y sin compromiso</li>
+          <li><Icon name="check" />Con tus datos reales, no con una demo genérica</li>
+          <li><Icon name="check" />Te llevas un diagnóstico de tu flujo aunque no contrates</li>
+        </ul>
+      </div>
+
+      <form class="form" id="leadForm" novalidate>
+        <div class="f-grid">
+          <div class="field">
+            <label for="f-nombre">Nombre <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-nombre" type="text" name="nombre" required autocomplete="name" placeholder="Nombre completo" aria-describedby="e-nombre">
+            <p class="err" id="e-nombre" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-telefono">Teléfono de trabajo <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-telefono" type="tel" name="telefono" required autocomplete="tel" inputmode="tel" placeholder="+52" aria-describedby="e-telefono">
+            <p class="err" id="e-telefono" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-email">Correo empresarial <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-email" type="email" name="email" required autocomplete="email" placeholder="tu@empresa.com" aria-describedby="e-email">
+            <p class="err" id="e-email" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-empresa">Nombre de la empresa <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-empresa" type="text" name="empresa" required autocomplete="organization" placeholder="Mi Empresa S.A. de C.V." aria-describedby="e-empresa">
+            <p class="err" id="e-empresa" hidden></p>
+          </div>
+        </div>
+
+        <fieldset class="field" id="g-interes" aria-describedby="e-interes">
+          <legend>¿Qué te interesa resolver? <span class="req" aria-hidden="true">*</span> <span class="hint">Elige una o varias</span></legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="interes" value="Flujo de caja proyectado"><span><Icon name="check" />Flujo de caja proyectado</span></label>
+            <label class="chip"><input type="checkbox" name="interes" value="Cobranza (CxC y CxP)"><span><Icon name="check" />Cobranza (CxC y CxP)</span></label>
+            <label class="chip"><input type="checkbox" name="interes" value="Impuestos y planeación fiscal"><span><Icon name="check" />Impuestos y planeación fiscal (SAT)</span></label>
+            <label class="chip"><input type="checkbox" name="interes" value="Reportes ejecutivos con IA"><span><Icon name="check" />Reportes ejecutivos con IA</span></label>
+          </div>
+          <p class="err" id="e-interes" hidden></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="f-erp">¿Cómo llevas tu contabilidad hoy? <span class="req" aria-hidden="true">*</span></label>
+          <select id="f-erp" name="erp" required aria-describedby="e-erp">
+            <option value="">Selecciona</option>
+            <option>ERP contable en la nube</option>
+            <option>Sistema contable de escritorio</option>
+            <option>Mi contador la lleva por fuera</option>
+            <option>Solo Excel / hojas de cálculo</option>
+          </select>
+          <p class="err" id="e-erp" hidden></p>
+        </div>
+
+        <fieldset class="field" id="g-facturas" aria-describedby="e-facturas_mes">
+          <legend>¿Cuántas facturas emites al mes? <span class="req" aria-hidden="true">*</span></legend>
+          <div class="segmented">
+            <label><input type="radio" name="facturas_mes" value="1 – 50" required><span>1 – 50</span></label>
+            <label><input type="radio" name="facturas_mes" value="51 – 200"><span>51 – 200</span></label>
+            <label><input type="radio" name="facturas_mes" value="201 – 500"><span>201 – 500</span></label>
+            <label><input type="radio" name="facturas_mes" value="Más de 500"><span>Más de 500</span></label>
+          </div>
+          <p class="err" id="e-facturas_mes" hidden></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="f-rol">¿Cuál es tu función en la empresa? <span class="req" aria-hidden="true">*</span></label>
+          <select id="f-rol" name="rol" required aria-describedby="e-rol">
+            <option value="">Selecciona</option>
+            <option>Dueño / Director General</option>
+            <option>Finanzas / CFO</option>
+            <option>Contador</option>
+            <option>Administración</option>
+            <option>Otro</option>
+          </select>
+          <p class="err" id="e-rol" hidden></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Agenda una demo</button>
+        <p class="terms">Al presionar <b>Agenda una demo</b> aceptas que te contactemos para coordinar tu demo. Consulta el <a class="link" href="/aviso-de-privacidad/">aviso de privacidad</a>.</p>
+        <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { $, $$, icon } from '../scripts/dom';
+
+  /* Formulario de demo → backend (fallback: correo prellenado). */
+  const API_LEADS = 'https://taxnfin1-production.up.railway.app/api/leads/demo';
+
+  type Rule = (value: string) => true | string;
+
+  const form = $<HTMLFormElement>('#leadForm');
+  const msg = $('#formMsg');
+
+  if (form && msg) {
+    const RULES: Record<string, Rule> = {
+      nombre: (v) => v.trim().length >= 2 || 'Escribe tu nombre.',
+      telefono: (v) => v.replace(/\D/g, '').length >= 10 || 'Escribe un teléfono de al menos 10 dígitos.',
+      email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Escribe un correo válido, como tu@empresa.com.',
+      empresa: (v) => v.trim().length >= 2 || 'Escribe el nombre de tu empresa.',
+      erp: (v) => !!v || 'Selecciona una opción.',
+      rol: (v) => !!v || 'Selecciona una opción.',
+      interes: () => $$('input[name="interes"]:checked', form).length > 0 || 'Selecciona al menos un tema.',
+      facturas_mes: () => !!$('input[name="facturas_mes"]:checked', form) || 'Selecciona un rango.',
+    };
+    const GROUPS = ['interes', 'facturas_mes'];
+    type Control = HTMLInputElement | HTMLSelectElement;
+    const controls = (name: string) => $$<Control>(`[name="${name}"]`, form);
+
+    const validate = (name: string) => {
+      const [first] = controls(name);
+      const field = first.closest('.field')!;
+      const error = $(`#e-${name}`, form)!;
+      const result = RULES[name](first.value);
+      const ok = result === true;
+      const isGroup = GROUPS.includes(name);
+      field.classList.toggle('is-invalid', !ok);
+      field.classList.toggle('is-valid', ok && !isGroup);
+      if (!isGroup) first.setAttribute('aria-invalid', String(!ok));
+      error.textContent = ok ? '' : result;
+      error.hidden = ok;
+      return ok;
+    };
+
+    // Texto: valida al salir del campo y, si ya marcó error, mientras se corrige.
+    for (const name of Object.keys(RULES)) {
+      for (const input of controls(name)) {
+        const isText = input.matches('input[type="text"],input[type="tel"],input[type="email"]');
+        input.addEventListener(isText ? 'blur' : 'change', () => validate(name));
+        if (isText) {
+          input.addEventListener('input', () => {
+            if (input.closest('.field')?.classList.contains('is-invalid')) validate(name);
+          });
+        }
+      }
+    }
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      msg.className = 'form-msg';
+      msg.textContent = '';
+
+      const invalid = Object.keys(RULES).filter((name) => !validate(name));
+      if (invalid.length) {
+        msg.textContent = 'Revisa los campos marcados.';
+        msg.classList.add('is-err');
+        controls(invalid[0])[0].focus();
+        return;
+      }
+
+      // Mismo cuerpo que espera el backend: campos planos + "interes" como arreglo.
+      const data: Record<string, unknown> = Object.fromEntries(new FormData(form).entries());
+      const interes = $$<HTMLInputElement>('input[name="interes"]:checked', form).map((c) => c.value);
+      data.interes = interes;
+
+      const btn = $<HTMLButtonElement>('button[type="submit"]', form)!;
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+      try {
+        const res = await fetch(API_LEADS, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error('bad status');
+        form.innerHTML =
+          '<div class="success" role="status" tabindex="-1">' +
+          `<span class="success-ic">${icon('check')}</span>` +
+          '<h3>Recibimos tu solicitud</h3>' +
+          '<p>Te contactamos en menos de 24 horas hábiles para coordinar tu demo con tus propios datos.</p>' +
+          '</div>';
+        $('.success', form)?.focus();
+      } catch {
+        const body = encodeURIComponent(
+          `Nombre: ${data.nombre}\nEmpresa: ${data.empresa}\nTeléfono: ${data.telefono}\nCorreo: ${data.email}\nMe interesa: ${interes.join(', ')}\nContabilidad: ${data.erp || ''}\nFacturas/mes: ${data.facturas_mes || ''}\nRol: ${data.rol || ''}`,
+        );
+        location.href = `mailto:hola@taxnfin.com?subject=Quiero una demo de TaxnFin&body=${body}`;
+        btn.disabled = false;
+        btn.textContent = 'Agenda una demo';
+        msg.textContent = 'Abrimos tu correo para enviar la solicitud. Solo dale enviar.';
+        msg.classList.add('is-ok');
+      }
+    });
+  }
+</script>

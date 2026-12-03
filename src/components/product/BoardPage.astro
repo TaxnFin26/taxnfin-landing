@@ -1,0 +1,78 @@
+---
+/** Reporte Board real (pages/BoardReport.js): encabezado, menú "Descargar" y pestaña Resumen. */
+import Icon from '../Icon.astro';
+import { COMPANY } from '../../data/demo';
+
+const TABS = ['Resumen', 'Análisis Inteligente', 'Márgenes', 'Retornos', 'Eficiencia', 'Liquidez', 'Solvencia', 'Tendencias'];
+const KPIS = [
+  { label: 'Ingresos', value: '$1.86M', sub: '100%' },
+  { label: 'Utilidad Bruta', value: '$632K', sub: '34.0%' },
+  { label: 'EBITDA', value: '$283K', sub: '15.2%' },
+  { label: 'Utilidad Neta', value: '$198K', sub: '10.6%' },
+];
+const DOWNLOADS = [
+  { name: 'Reporte Ejecutivo', sub: 'Análisis completo con IA · 5 páginas' },
+  { name: 'Reporte CFO', sub: 'Detalle financiero · 10 páginas' },
+  { name: 'Dashboard KPIs', sub: '1 página' },
+  { name: 'Board Pack', sub: 'Resumen ejecutivo para consejo · 1 página' },
+];
+---
+
+<figure
+  class="tour-page"
+  data-page="board"
+  hidden
+  role="img"
+  aria-label={`Pantalla de ejemplo del Reporte Board de ${COMPANY.name}: ingresos, utilidad bruta, EBITDA y utilidad neta del periodo, resumen ejecutivo con IA y menú de descarga en PDF con Reporte Ejecutivo, Reporte CFO, Dashboard KPIs y Board Pack.`}
+>
+  <div class="tf-board-h">
+    <div>
+      <p class="tf-h1">{COMPANY.name}</p>
+      <p class="tf-sub">Reporte Ejecutivo</p>
+      <p class="tf-gen tf-mono">Generado el: 23/11/2026 09:14</p>
+    </div>
+    <div class="tf-board-a">
+      <span class="tf-btn glass opt">Mensual<Icon name="down" /></span>
+      <span class="tf-btn glass opt">{COMPANY.period}<Icon name="down" /></span>
+      <span class="tf-btn emerald"><Icon name="download" />Descargar<Icon name="down" /></span>
+      <div class="tf-menu">
+        {
+          DOWNLOADS.map((d) => (
+            <p>
+              <Icon name="file" />
+              <span>
+                <b>{d.name}</b>
+                <small>{d.sub}</small>
+              </span>
+            </p>
+          ))
+        }
+        <p><Icon name="sheet" /><span><b>Excel</b></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tf-tabs scroll">
+    {TABS.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}
+  </div>
+
+  <div class="tf-kgrid k4">
+    {
+      KPIS.map((kpi) => (
+        <div class="tf-kcard">
+          <p class="tf-kcard-t">{kpi.label}</p>
+          <p class="tf-big tf-mono">{kpi.value}</p>
+          <p class="tf-kcard-s">{kpi.sub}</p>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="tf-card">
+    <p class="tf-ct">Resumen Ejecutivo<span class="tf-tag brand"><Icon name="sparkles" />IA TaxnFin</span></p>
+    <p class="tf-prose">
+      Los ingresos del periodo suman $1.86M con un margen EBITDA de 15.2%. La liquidez se estrecha hacia el cierre de
+      diciembre por la nómina de fin de año; adelantar la cobranza vencida mantiene el saldo arriba del umbral mínimo.
+    </p>
+  </div>
+</figure>

@@ -1,0 +1,852 @@
+---
+/**
+ * Blog · Mapa fiscal 2027. Réplica del artifact "Mapa Fiscal 2027" con los colores del design system.
+ * Lo estático (línea de tiempo, tablas, perfiles, glosario) se pinta al compilar para que se indexe;
+ * en el navegador solo corren las calculadoras y las líneas del mapa mental.
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/posts/mapa-fiscal-2027.css';
+import { SITE } from '../../data/site';
+import { getPost, postUrl } from '../../data/blog';
+import {
+  RAMAS,
+  RECAUDACION,
+  LINEA_DE_TIEMPO,
+  RESICO_TABLA,
+  DEDUCCION_INMEDIATA,
+  PERFILES,
+  GLOSARIO,
+  FUENTES,
+  type Efecto,
+} from '../../data/posts/mapa-fiscal-2027';
+
+const post = getPost('mapa-fiscal-2027');
+const url = new URL(postUrl(post), Astro.site).href;
+
+const es = (n: number, o?: Intl.NumberFormatOptions) => n.toLocaleString('es-MX', o);
+const pct = (n: number) => es(n * 100, { maximumFractionDigits: 2 }) + '%';
+const recMax = RECAUDACION[0][1];
+const [hub1, hub2] = [RAMAS.slice(0, 4), RAMAS.slice(4)];
+
+const EFECTO: Record<Efecto, string> = {
+  Positivo: 'var(--exito)',
+  Negativo: 'var(--error)',
+  Oportunidad: 'var(--info)',
+  Neutral: 'var(--texto-secundario)',
+};
+const PERFIL_COLS = ['Perfil', 'Qué cambia', 'Efecto', 'Acción'];
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.description,
+  image: new URL(post.ogImage, Astro.site).href,
+  datePublished: post.date,
+  dateModified: post.updated ?? post.date,
+  inLanguage: 'es-MX',
+  mainEntityOfPage: url,
+  articleSection: post.category,
+  author: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    logo: { '@type': 'ImageObject', url: new URL('/brand/taxnfin-logo-principal.png', Astro.site).href },
+  },
+};
+---
+
+<Base
+  title="Mapa fiscal 2027: qué cambia en ISR, RESICO, IVA e IEPS · TaxnFin"
+  description={post.description}
+  image={post.ogImage}
+  imageAlt={post.coverAlt}
+  article={{ published: post.date, modified: post.updated, section: post.category }}
+>
+  <Fragment slot="head">
+    <link rel="preload" href="/fonts/Archivo-ExtraBold.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />
+  </Fragment>
+
+  <article class="mf">
+    <header class="band">
+      <div class="wrap">
+        <p class="crumb"><a href="/blog/">Blog</a> · {post.category}</p>
+        <div class="top">
+          <div>
+            <h1>Mapa fiscal 2027</h1>
+            <p class="lead" style="margin-top:12px">
+              La reforma 2027 y los impuestos de México en un solo mapa: qué cambia, a quién le pega, desde cuándo y con
+              qué artículo.
+            </p>
+          </div>
+          <div class="stamp">
+            <span class="pill">DOF 13-nov-2026</span>
+            <span class="pill r">Vigor 1-ene-2027</span>
+          </div>
+        </div>
+
+        <div class="map" id="map">
+          <svg id="lines" aria-hidden="true"></svg>
+          {
+            hub1.map((n) => (
+              <a class:list={['node', `k-${n.k}`]} href={n.href} data-k={n.k}>
+                <b>{n.title}</b>
+                <ul>{n.items.map((i) => <li>{i}</li>)}</ul>
+              </a>
+            ))
+          }
+          <div class="hub"><strong>Reforma 2027</strong><span>LIF · LISR · LFD</span></div>
+          {
+            hub2.map((n) => (
+              <a class:list={['node', `k-${n.k}`]} href={n.href} data-k={n.k}>
+                <b>{n.title}</b>
+                <ul>{n.items.map((i) => <li>{i}</li>)}</ul>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </header>
+
+    <nav class="scroll" aria-label="Secciones">
+      <a href="#nocambia">Lo que no cambia</a>
+      <a href="#fechas">Fechas</a>
+      <a href="#isr">ISR empresas</a>
+      <a href="#resico">RESICO</a>
+      <a href="#iva">IVA</a>
+      <a href="#ieps">IEPS</a>
+      <a href="#lif">Ley de Ingresos</a>
+      <a href="#inversion">Estímulos</a>
+      <a href="#quien">Por perfil</a>
+      <a href="#checklist">Checklist</a>
+      <a href="#siglas">Siglas</a>
+      <a href="#fuentes">Fuentes</a>
+    </nav>
+
+    <section class="band ch" id="nocambia">
+      <div class="wrap two">
+        <div>
+          <span class="tag">Punto de partida</span>
+          <h2>No hay impuestos nuevos ni suben las tasas; la reforma cambia la base</h2>
+          <p>
+            El paquete se publicó en tres decretos: la <b>Ley de Ingresos de la Federación 2027</b>, la reforma a la
+            <b>Ley del ISR</b> y la reforma a la <b>Ley Federal de Derechos</b>. No hubo iniciativa separada de Código
+            Fiscal, Ley del IVA ni Ley del IEPS; los cambios de IVA e IEPS viajan dentro de la Ley de Ingresos.
+          </p>
+          <p>
+            La recaudación estimada es de <b>$10.64 billones</b> (+4.3% frente a 2026). La mayor parte del esfuerzo viene
+            de <mark>limitar deducciones y pérdidas de empresas grandes</mark>, no de subir tasas.
+          </p>
+          <p class="note">Ojo: la RMF 2027 todavía no sale. Muchos detalles operativos dependen de ella.</p>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>Concepto</th><th class="n">2027</th></tr></thead>
+            <tbody>
+              <tr><td>ISR personas morales (art. 9)</td><td class="n">30%</td></tr>
+              <tr><td>IVA tasa general</td><td class="n">16%</td></tr>
+              <tr><td>IVA región fronteriza (estímulo)</td><td class="n">8%</td></tr>
+              <tr><td>RESICO PF, tasas sobre lo cobrado</td><td class="n">1% – 2.5%</td></tr>
+              <tr><td>Recargo mensual por mora</td><td class="n">1.38%</td></tr>
+              <tr><td>Retención de ISR por plataformas (PF y PM con RFC)</td><td class="n">2.5%</td></tr>
+            </tbody>
+          </table>
+          <h3>Recaudación estimada LIF 2027</h3>
+          <div>
+            {
+              RECAUDACION.map(([k, v]) => (
+                <>
+                  <div class="lbl" style="margin-top:8px">
+                    <b>{k}</b>
+                    <span style="font-variant-numeric:tabular-nums">{es(v, { maximumFractionDigits: 0 })}</span>
+                  </div>
+                  <div class="bar" style="height:16px;margin-top:4px">
+                    <i style={`width:${(v / recMax) * 100}%`} />
+                  </div>
+                </>
+              ))
+            }
+          </div>
+          <p class="law">Millones de pesos. Fuente: LIF 2027, art. 1.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch alt" id="fechas">
+      <div class="wrap two">
+        <div>
+          <span class="tag">Calendario</span>
+          <h2>Las fechas que marcan el año</h2>
+          <ol class="tl">
+            {
+              LINEA_DE_TIEMPO.map(([d, t, k]) => (
+                <li class={`k-${k}`}>
+                  <time>{d}</time>
+                  <span>{t}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Obligaciones de siempre</h3>
+          <table class="stack">
+            <thead><tr><th>Obligación</th><th>Cuándo</th></tr></thead>
+            <tbody>
+              {
+                [
+                  ['Pagos provisionales ISR, IVA mensual, retenciones', 'Día 17 del mes siguiente'],
+                  ['IEPS gasolineras (nuevo)', 'Día 17 del mes siguiente, desde jul-2027'],
+                  ['Declaración anual personas morales 2026', 'A más tardar 31-mar-2027'],
+                  ['Declaración anual personas físicas 2026', 'Abril 2027'],
+                  ['Aviso opción IVA 7% (RESICO)', '30 días tras el primer cobro del año'],
+                ].map(([o, c]) => (
+                  <tr>
+                    <td data-l="Obligación">{o}</td>
+                    <td data-l="Cuándo">{c}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <p class="note" style="margin-top:14px">El ejercicio 2026 todavía se declara con las reglas de 2026.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch k-g" id="isr">
+      <div class="wrap">
+        <span class="tag">ISR · Personas morales</span>
+        <h2>La reforma más profunda a la base del ISR empresarial en una década</h2>
+        <p>
+          Todo gira alrededor del nuevo <b>Mecanismo de Control de Deducciones Autorizadas</b> (arts. 78-A a 78-F LISR)
+          para empresas del Título II con ingresos acumulables de <mark>más de $50 millones</mark>.
+        </p>
+        <div class="two" style="margin-top:18px">
+          <div>
+            <div class="cards" style="margin-top:0">
+              <div class="card">
+                <h4>Tope de deducciones</h4>
+                <div class="big">96.67%</div>
+                <p>
+                  Si las deducciones superan 96.67% de los ingresos, el excedente no se deduce ese año; se puede aplicar
+                  hasta en 20 ejercicios.
+                </p>
+                <div class="law">Arts. 78-A a 78-D LISR</div>
+              </div>
+              <div class="card">
+                <h4>Pérdidas fiscales</h4>
+                <div class="big">50% <s>de la utilidad</s></div>
+                <p>
+                  Quien está en el mecanismo solo puede amortizar pérdidas contra la mitad de la utilidad fiscal. El
+                  remanente dura 20 ejercicios.
+                </p>
+                <div class="law">Mecanismo de control, LISR</div>
+              </div>
+              <div class="card">
+                <h4>Intereses netos</h4>
+                <div class="big"><s>30%</s><span class="ar">→</span>20%</div>
+                <p>Baja el límite de deducción de intereses netos sobre la utilidad fiscal ajustada.</p>
+                <div class="law">Art. 28, fr. XXXII LISR</div>
+              </div>
+              <div class="card">
+                <h4>Grupos de sociedades</h4>
+                <div class="big">Se deroga</div>
+                <p>Desintegración el 1-ene-2027. ISR diferido: pagos a más tardar 31-mar y 31-dic-2027.</p>
+                <div class="law">Régimen opcional, Título II Cap. VI</div>
+              </div>
+            </div>
+            <h3>Excepciones al mecanismo (art. 78-E)</h3>
+            <p>
+              Coordinados; agropecuario, silvícola y pesquero; maquila automotriz; empresas en quiebra o concurso;
+              aseguradoras; empresas de reciente inscripción; expendedores de gasolinas y diésel con permiso; y quienes
+              aplican los estímulos de deducción inmediata o capacitación, solo respecto de ese beneficio. La PTU queda
+              fuera del mecanismo.
+            </p>
+            <h3>Otros ajustes</h3>
+            <ul>
+              <li>
+                <b>Anticipos:</b> se deducen en el ejercicio en que se presta el servicio o transcurre el periodo de uso (art.
+                25, párrafo tercero).
+              </li>
+              <li>
+                <b>Pagos al extranjero:</b> deducibles solo cuando se pagan y se entera la retención. Para PF con actividad,
+                también la información del art. 76, fr. VI (art. 147, fr. VII).
+              </li>
+              <li>
+                <b>CUFIN, CUCA y costo de acciones:</b> reglas nuevas para intereses devengados no pagados, IVA de pasivos
+                capitalizados y aportaciones con cuentas por cobrar.
+              </li>
+              <li>
+                <b>FIBRAs:</b> el 95% del resultado fiscal a distribuir se ajusta al nuevo límite de deducciones.
+              </li>
+            </ul>
+          </div>
+          <div class="calc k-g">
+            <h3>Pago provisional con el nuevo coeficiente</h3>
+            <p class="sub" style="margin-top:0">
+              Empresas en el mecanismo: el coeficiente de utilidad se multiplica por 1.0658 o por 2.6162.
+            </p>
+            <label for="pIng">
+              Ingresos nominales acumulados del periodo ($)
+              <input id="pIng" type="number" min="0" step="1000" value="18000000" />
+            </label>
+            <div class="row">
+              <label for="pCU">
+                Coeficiente de utilidad
+                <input id="pCU" type="number" min="0" max="1" step="0.0001" value="0.0450" />
+              </label>
+              <label for="pDed">
+                Deducciones vs. ingresos
+                <select id="pDed">
+                  <option value="1.0658">Hasta 96.67% (×1.0658)</option>
+                  <option value="2.6162">Más de 96.67% (×2.6162)</option>
+                  <option value="1">No aplica el mecanismo</option>
+                </select>
+              </label>
+            </div>
+            <div class="out">
+              <div class="lbl"><span>Pago provisional estimado</span><span id="pCoef"></span></div>
+              <div class="res" id="pRes"></div>
+              <div class="bar"><i id="pBar1" style="background:var(--mute)"></i></div>
+              <div class="lbl"><span>Sin mecanismo</span><span id="pBase"></span></div>
+              <div class="bar"><i id="pBar2"></i></div>
+              <div class="lbl"><span>Con mecanismo</span><span id="pDif"></span></div>
+              <p class="sub">
+                Simplificado: no resta pérdidas, PTU ni pagos anteriores. El pago puede subir aun con pérdidas acumuladas.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch alt k-r" id="resico">
+      <div class="wrap">
+        <span class="tag">RESICO</span>
+        <h2>Más gente cabe en el RESICO y ya se puede volver</h2>
+        <div class="two" style="margin-top:14px">
+          <div>
+            <div class="cards" style="margin-top:0">
+              <div class="card">
+                <h4>Personas físicas</h4>
+                <div class="big"><s>$3.5 M</s><span class="ar">→</span>$5 M</div>
+                <p>
+                  Tope medido con ingresos del año anterior. Tasas sin cambio (1% a 2.5%); solo se alarga la última fila de
+                  la tabla.
+                </p>
+                <div class="law">Art. 113-E LISR</div>
+              </div>
+              <div class="card">
+                <h4>Personas morales</h4>
+                <div class="big"><s>$35 M</s><span class="ar">→</span>$50 M</div>
+                <p>
+                  Solo sociedades integradas por personas físicas. Pasa de "deberán" a "podrán": el régimen se vuelve
+                  opcional.
+                </p>
+                <div class="law">Art. 206 LISR</div>
+              </div>
+            </div>
+            <h3>Salir y regresar</h3>
+            <p>
+              Si rebasas el tope a mitad de año pasas al régimen 612 (o arrendamiento) desde el mes siguiente; tus pagos
+              anteriores quedan como definitivos. <mark>Antes no había regreso</mark>; ahora puedes volver si tus ingresos
+              del año anterior no pasaron del tope y estás al corriente, con aviso de actualización.
+            </p>
+            <h3>RESICO personas morales: deducción de inversiones al doble</h3>
+            <p>La mayoría de los porcentajes del art. 209 se duplican; por ejemplo, cargos diferidos pasan de 5% a 10%.</p>
+            <h3>Tabla mensual RESICO PF</h3>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Ingresos cobrados al mes, hasta</th><th class="n">Tasa</th><th>Anual, hasta</th></tr></thead>
+                <tbody>
+                  {
+                    RESICO_TABLA.map(([m, t, a], i) => (
+                      <tr style={i === 4 ? 'font-weight:700' : undefined}>
+                        <td>{es(m, { minimumFractionDigits: 2 })}</td>
+                        <td class="n">{pct(t)}</td>
+                        <td>
+                          {es(a)}
+                          {i === 4 && ' (antes 3,500,000)'}
+                        </td>
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="calc k-r">
+            <h3>¿Cuánto ISR pago en RESICO?</h3>
+            <label for="rIng">
+              Ingresos cobrados en el mes, sin IVA ($)
+              <input id="rIng" type="number" min="0" step="1000" value="120000" />
+            </label>
+            <label for="rRet">
+              ISR retenido por personas morales, 1.25% ($)
+              <input id="rRet" type="number" min="0" step="100" value="0" />
+            </label>
+            <div class="out">
+              <div class="lbl"><span>ISR mensual a pagar</span><span id="rTasa"></span></div>
+              <div class="res" id="rRes"></div>
+              <p class="sub" id="rAnual"></p>
+              <p class="sub" id="rAviso"></p>
+            </div>
+            <p class="note" style="margin-top:12px">Ejemplo: $350,000 al mes × 2.5% = $8,750. Sin deducciones.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch k-y" id="iva">
+      <div class="wrap">
+        <span class="tag">IVA</span>
+        <h2>El IVA al 7% conviene si tus gastos con IVA son menos del 56% de tus ventas</h2>
+        <div class="two" style="margin-top:14px">
+          <div>
+            <p>
+              Quien tributa en RESICO, persona física o moral, puede <b>pagar IVA con tasa de 7% sobre lo efectivamente
+              cobrado</b>. Tus clientes siguen pagando 16%; tú enteras 7%.
+            </p>
+            <ul>
+              <li>Pago mensual <b>definitivo</b>. No se acredita el IVA de gastos; solo se resta el IVA retenido.</li>
+              <li>La diferencia entre el IVA trasladado y el 7% <b>no es ingreso</b> para ISR.</li>
+              <li>PF que la elijan no llevan contabilidad por esas actividades.</li>
+              <li>
+                Aviso al SAT dentro de los 30 días siguientes al primer cobro del año. No se cambia en el ejercicio; aplica
+                por meses completos.
+              </li>
+              <li>No cubre importaciones; la opción termina si sales de RESICO o rebasas el límite de importaciones.</li>
+            </ul>
+            <div class="warn">
+              <b>Cuidado con las retenciones.</b> Si cobras sobre todo a empresas, te retienen dos terceras partes del IVA
+              (10.67 de cada 16 puntos), más que el 7%. La ley no dice qué pasa con el excedente: espera las reglas del SAT.
+            </div>
+            <h3>Otros cambios de IVA</h3>
+            <div class="cards">
+              <div class="card">
+                <h4>Libros, periódicos y revistas</h4>
+                <p>
+                  Tasa 0% con acreditamiento si al menos 90% de tus ingresos vienen de estas ventas. Sustituye la deducción
+                  adicional de 8%.
+                </p>
+                <div class="law">LIF 2027, art. 20</div>
+              </div>
+              <div class="card">
+                <h4>Plataformas digitales</h4>
+                <p>
+                  Retención de ISR 2.5% a PF y PM con RFC; 20% a PM sin RFC. Retención del 100% del IVA en los supuestos
+                  aplicables.
+                </p>
+                <div class="law">LIF 2027</div>
+              </div>
+            </div>
+            <p class="law">LIF 2027, art. 25, fr. XVIII</p>
+          </div>
+          <div class="calc k-y">
+            <h3>Compara: IVA normal vs. opción 7%</h3>
+            <div class="row">
+              <label for="iC">
+                Cobros del mes, sin IVA ($)
+                <input id="iC" type="number" min="0" step="1000" value="100000" />
+              </label>
+              <label for="iG">
+                Gastos con IVA, sin IVA ($)
+                <input id="iG" type="number" min="0" step="1000" value="15000" />
+              </label>
+            </div>
+            <div class="out">
+              <div class="lbl"><span id="iVer"></span></div>
+              <div class="res" id="iRes"></div>
+              <div class="bar"><i id="iB1" style="background:var(--mute)"></i></div>
+              <div class="lbl"><span>IVA normal (16% − acreditable)</span><span id="iN"></span></div>
+              <div class="bar"><i id="iB2"></i></div>
+              <div class="lbl"><span>Opción 7% sobre lo cobrado</span><span id="iS"></span></div>
+              <p class="sub" id="iEq"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch alt k-r" id="ieps">
+      <div class="wrap two">
+        <div>
+          <span class="tag">IEPS</span>
+          <h2>Gasolineras pagan IEPS por los litros que no cuadran</h2>
+          <p>
+            Desde el <b>1 de julio de 2027</b>, quienes venden gasolinas y diésel sin ser fabricantes, productores ni
+            importadores (estaciones de servicio y distribuidores) pagan la cuota de IEPS sobre la
+            <mark>diferencia positiva entre litros vendidos y litros comprados</mark> en el mes.
+          </p>
+          <ul>
+            <li>Pago mensual a más tardar el día 17.</li>
+            <li>El SAT lo revisa con controles volumétricos, CFDI y pedimentos.</li>
+            <li>No se traslada ni se incluye en el precio.</li>
+          </ul>
+          <p class="law">LIF 2027, art. 25, fr. XIX · Transitorio Vigésimo Noveno</p>
+        </div>
+        <div>
+          <div class="cards" style="margin-top:0">
+            <div class="card"><h4>Vapeadores y productos con nicotina</h4><p>Código de seguridad en cada empaque.</p></div>
+            <div class="card">
+              <h4>Estímulos de IEPS</h4>
+              <p>
+                Siguen los acreditamientos de IEPS en diésel y combustibles para actividades elegibles; varios se
+                consideran ingreso acumulable.
+              </p>
+              <div class="law">LIF 2027, art. 20</div>
+            </div>
+            <div class="card">
+              <h4>Autopistas de cuota</h4>
+              <p>
+                Acreditamiento de hasta 50% del gasto en peajes, ahora solo con ingresos menores a $250 M (antes $300 M).
+              </p>
+            </div>
+            <div class="card"><h4>Tasa general</h4><p>No hay tasa general nueva de IEPS para 2027.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch k-b" id="lif">
+      <div class="wrap">
+        <span class="tag">Ley de Ingresos 2027</span>
+        <h2>Menos retención a tus ahorros y la regularización más amplia en años</h2>
+        <div class="two" style="margin-top:14px">
+          <div>
+            <div class="cards" style="margin-top:0">
+              <div class="card">
+                <h4>Retención sobre intereses</h4>
+                <div class="big"><s>0.90%</s><span class="ar">→</span>0.68%</div>
+                <p>
+                  Anual sobre el capital. Es pago provisional; definitivo solo si tus intereses no pasan de $100,000 y no
+                  tienes ingresos que lo impidan.
+                </p>
+                <div class="law">Arts. 54 y 135 LISR</div>
+              </div>
+              <div class="card">
+                <h4>Repatriación de capitales</h4>
+                <div class="big"><s>15%</s><span class="ar">→</span>7.5%</div>
+                <p>
+                  Recursos lícitos en el extranjero al 8-sep-2026 que regresen a más tardar el 31-dic-2027 e inviertan 3 años
+                  en México.
+                </p>
+                <div class="law">Transitorio 23</div>
+              </div>
+              <div class="card">
+                <h4>Salidas a bolsa</h4>
+                <div class="big">10%</div>
+                <p>
+                  Tasa sobre la ganancia por venta de acciones en OPI en la BMV; completa para emisoras de hasta $50,000 M.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Campo</h4>
+                <div class="big"><s>$900 mil</s><span class="ar">→</span>$1 M</div>
+                <p>Exención para PF agrícolas, ganaderas, silvícolas o pesqueras.</p>
+              </div>
+            </div>
+            <h3>Programa de regularización (Transitorio 21)</h3>
+            <ul>
+              <li>
+                <b>100% de descuento</b> en multas, recargos y gastos de ejecución por adeudos de 2025 o anteriores, con pago
+                único a más tardar el 31-dic-2027.
+              </li>
+              <li>
+                Créditos firmes: solicitud a más tardar el 31-oct-2027; el SAT da formato en 15 días y hay 15 días para
+                pagar.
+              </li>
+              <li>Multas por obligaciones formales: 90% de descuento si cumples la omisión.</li>
+              <li>
+                Nuevo: <mark>sin tope de $300 M de ingresos</mark>; entran grandes contribuyentes y quien ya tuvo
+                condonaciones.
+              </li>
+              <li>Fuera: procesos penales fiscales y listas de los arts. 49 Bis, 69-B y 69-B Bis CFF.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="calc k-b">
+              <h3>¿Cuánto te retiene el banco?</h3>
+              <label for="kCap">
+                Capital invertido todo el año ($)
+                <input id="kCap" type="number" min="0" step="10000" value="500000" />
+              </label>
+              <div class="out">
+                <div class="lbl"><span>Retención anual 2027</span></div>
+                <div class="res" id="kRes"></div>
+                <p class="sub" id="kAnt"></p>
+              </div>
+            </div>
+            <h3>Recargos 2027 (sin cambio)</h3>
+            <table>
+              <thead><tr><th>Supuesto</th><th class="n">Mensual</th></tr></thead>
+              <tbody>
+                <tr><td>Mora</td><td class="n">1.38%</td></tr>
+                <tr><td>Parcialidades hasta 12 meses</td><td class="n">1.42%</td></tr>
+                <tr><td>Parcialidades de 12 a 24 meses</td><td class="n">1.63%</td></tr>
+                <tr><td>Más de 24 meses y diferidos</td><td class="n">1.97%</td></tr>
+              </tbody>
+            </table>
+            <h3>Además</h3>
+            <ul>
+              <li>Recurso de revocación de fondo sin garantizar el interés fiscal mientras se resuelve.</li>
+              <li>Repartidores y conductores de plataformas no se tratan como asalariados para efectos fiscales.</li>
+              <li>Donatarias: programa de verificación del SAT y nuevos conceptos en el informe de transparencia.</li>
+              <li>Desaparecen las facilidades del Mundial 2026.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch alt k-b" id="inversion">
+      <div class="wrap two">
+        <div>
+          <span class="tag">Estímulos a la inversión</span>
+          <h2>Deducción inmediata 2027–2030, con cupo y con comité</h2>
+          <p>
+            Bienes nuevos de activo fijo adquiridos del <b>1-ene-2027 al 30-sep-2030</b>. No es automática: requiere
+            proyecto de inversión y constancia del Comité de Evaluación.
+          </p>
+          <h3>Requisitos</h3>
+          <ul>
+            <li>RFC, buzón tributario habilitado y opinión de cumplimiento positiva.</li>
+            <li>Proyecto de inversión y constancia del Comité.</li>
+            <li>Mantener el bien en uso al menos dos años.</li>
+          </ul>
+          <div class="cards">
+            <div class="card">
+              <h4>Cupo total</h4>
+              <div class="big">$28,500 M</div>
+              <p>Al menos $1,000 M reservados para empresas con ingresos de hasta $100 M.</p>
+            </div>
+            <div class="card">
+              <h4>Capacitación e innovación</h4>
+              <div class="big">+25%</div>
+              <p>Deducción adicional sobre el incremento del gasto. Tope $1,500 M.</p>
+            </div>
+          </div>
+          <p class="note" style="margin-top:12px">Lineamientos del Comité: a más tardar 31-ene-2027.</p>
+          <p class="law">Decreto LISR 2027, Tercero transitorio</p>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Porcentajes de deducción inmediata (selección)</h3>
+          <div>
+            {
+              DEDUCCION_INMEDIATA.map(([k, v]) => (
+                <>
+                  <div class="lbl" style="margin-top:10px">
+                    <span>{k}</span>
+                    <b style="white-space:nowrap">{v}%</b>
+                  </div>
+                  <div class="bar k-b" style="height:14px;margin-top:4px">
+                    <i style={`width:${v}%`} />
+                  </div>
+                </>
+              ))
+            }
+          </div>
+          <p class="sub">El rango completo va de 35% a 89% según bien y actividad; verifica la tabla del decreto.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch" id="quien">
+      <div class="wrap">
+        <span class="tag">Por perfil</span>
+        <h2>¿A quién le pega y qué hacer?</h2>
+        <div class="scroll" style="margin-top:14px">
+          <table class="stack">
+            <thead><tr>{PERFIL_COLS.map((c) => <th>{c}</th>)}</tr></thead>
+            <tbody>
+              {
+                PERFILES.map(([a, b, c, d]) => (
+                  <tr>
+                    <td data-l={PERFIL_COLS[0]}><b>{a}</b></td>
+                    <td data-l={PERFIL_COLS[1]}>{b}</td>
+                    <td data-l={PERFIL_COLS[2]} style={`color:${EFECTO[c]};font-weight:700;white-space:nowrap`}>{c}</td>
+                    <td data-l={PERFIL_COLS[3]}>{d}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ch alt" id="checklist">
+      <div class="wrap">
+        <span class="tag">Antes del 31 de diciembre</span>
+        <h2>Checklist de cierre 2026</h2>
+        <ul class="chk">
+          <li>Calcula si tu empresa rebasa $50 M y simula el mecanismo de deducciones con cifras 2026.</li>
+          <li>Proyecta pagos provisionales 2027 con el factor 1.0658 o 2.6162 y ajusta tu flujo de caja.</li>
+          <li>Revisa deuda: intereses netos por encima de 20% de la utilidad fiscal ajustada.</li>
+          <li>Grupos de sociedades: prepara el pago del ISR diferido (31-mar y 31-dic-2027).</li>
+          <li>Clientes PF con ingresos 2026 entre $3.5 M y $5 M: evalúa entrar o regresar a RESICO.</li>
+          <li>Sociedades de PF con ingresos hasta $50 M: compara RESICO PM vs. régimen general.</li>
+          <li>RESICO: calcula tu proporción gastos/ventas para decidir la opción de IVA 7%.</li>
+          <li>Anticipos y pagos al extranjero: corrige políticas de deducción y retención.</li>
+          <li>Adeudos de 2025 o antes: arma expediente para la regularización 2027.</li>
+          <li>Inversiones 2027: prepara proyecto para el Comité de Evaluación.</li>
+          <li>Gasolineras: concilia controles volumétricos vs. CFDI antes de julio.</li>
+          <li>Actualiza constancia de situación fiscal, régimen y uso de CFDI de tus clientes.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band ch" id="siglas">
+      <div class="wrap">
+        <span class="tag">Siglas y leyes</span>
+        <h2>Glosario rápido</h2>
+        <div class="gl">{GLOSARIO.map(([a, b]) => <div><b>{a}</b> {b}</div>)}</div>
+      </div>
+    </section>
+
+    <section class="band mf-cta">
+      <div class="wrap two" style="align-items:center">
+        <div>
+          <h2>La reforma cambia tus pagos provisionales. Tu flujo de efectivo tiene que saberlo.</h2>
+          <p>
+            TaxnFin conecta tus CFDI y tus bancos para mostrarte cobranza, aging y flujo de efectivo semana a semana, con
+            un Board Report listo para tu consejo.
+          </p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="mf-btn p" href="https://cashflow.taxnfin.com/bienvenido">Conoce TaxnFin</a>
+          <a class="mf-btn o" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="band ch alt" id="fuentes">
+      <div class="wrap two">
+        <div>
+          <h3 style="margin-top:0">Fuentes consultadas</h3>
+          <ul>{FUENTES.map(([t, href]) => <li><a href={href}>{t}</a></li>)}</ul>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Aviso</h3>
+          <p>
+            Material informativo elaborado con base en los decretos publicados en el DOF el 13 de noviembre de 2026 y
+            análisis especializados. No es asesoría fiscal. Las calculadoras son ilustrativas y simplificadas. Confirma
+            cifras y requisitos en el texto oficial del DOF y en la Resolución Miscelánea Fiscal 2027 cuando se publique.
+          </p>
+          <p>Actualizado al 23 de noviembre de 2026. Elaborado por TaxnFin · {SITE.email}</p>
+        </div>
+      </div>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  import { RESICO_TABLA as rt } from '../../data/posts/mapa-fiscal-2027';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const val = (id: string) => +(document.getElementById(id) as HTMLInputElement | HTMLSelectElement).value || 0;
+  const mx = (n: number) => n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+  const pct = (n: number) => (n * 100).toLocaleString('es-MX', { maximumFractionDigits: 2 }) + '%';
+
+  /* RESICO */
+  const rcalc = () => {
+    const ing = val('rIng'),
+      ret = val('rRet');
+    const row = rt.find((r) => ing <= r[0]) || rt[4];
+    const isr = Math.max(ing * row[1] - ret, 0);
+    $('rRes').textContent = mx(isr);
+    $('rTasa').textContent = 'Tasa ' + pct(row[1]);
+    $('rAnual').textContent = 'Si se repite 12 meses: ' + mx(ing * 12) + ' cobrados al año y ' + mx(isr * 12) + ' de ISR.';
+    $('rAviso').textContent = ing * 12 > 5000000 ? 'A este ritmo rebasarías el tope de $5 M y saldrías del régimen.' : '';
+  };
+
+  /* ISR provisional */
+  const pcalc = () => {
+    const ing = val('pIng'),
+      cu = val('pCU'),
+      f = val('pDed');
+    const base = ing * cu * 0.3,
+      con = ing * cu * f * 0.3;
+    $('pRes').textContent = mx(con);
+    $('pCoef').textContent = 'Coeficiente ajustado ' + (cu * f).toFixed(4);
+    const mxv = Math.max(base, con, 1);
+    $('pBar1').style.width = (base / mxv) * 100 + '%';
+    $('pBar2').style.width = (con / mxv) * 100 + '%';
+    $('pBase').textContent = mx(base);
+    $('pDif').textContent = (con > base ? '+' : '') + mx(con - base);
+  };
+
+  /* IVA */
+  const icalc = () => {
+    const c = val('iC'),
+      g = val('iG');
+    const n = Math.max(c * 0.16 - g * 0.16, 0),
+      s = c * 0.07,
+      d = n - s;
+    $('iRes').textContent = mx(Math.abs(d));
+    $('iVer').textContent = d > 0 ? 'Con 7% pagas menos al mes:' : d < 0 ? 'Con 7% pagas más al mes:' : 'Da lo mismo:';
+    $('iRes').style.color = d >= 0 ? 'var(--exito)' : 'var(--error)';
+    const m = Math.max(n, s, 1);
+    $('iB1').style.width = (n / m) * 100 + '%';
+    $('iB2').style.width = (s / m) * 100 + '%';
+    $('iN').textContent = mx(n);
+    $('iS').textContent = mx(s);
+    $('iEq').textContent =
+      'Punto de equilibrio: gastos con IVA de ' +
+      mx(c * 0.5625) +
+      ' (56.25% de tus cobros). Tus gastos son ' +
+      (c ? pct(g / c) : '0%') +
+      ' de tus cobros. Sin considerar retenciones.';
+  };
+
+  /* Intereses */
+  const kcalc = () => {
+    const k = val('kCap');
+    $('kRes').textContent = mx(k * 0.0068);
+    $('kAnt').textContent = 'En 2026 (0.90%) eran ' + mx(k * 0.009) + '. Te retienen ' + mx(k * 0.0022) + ' menos.';
+  };
+
+  (
+    [
+      ['rIng', rcalc],
+      ['rRet', rcalc],
+      ['pIng', pcalc],
+      ['pCU', pcalc],
+      ['pDed', pcalc],
+      ['iC', icalc],
+      ['iG', icalc],
+      ['kCap', kcalc],
+    ] as const
+  ).forEach(([id, fn]) => $(id).addEventListener('input', fn));
+  rcalc();
+  pcalc();
+  icalc();
+  kcalc();
+
+  /* Líneas del mapa mental: del centro de cada rama al hub, punteadas en el color de la rama. */
+  const map = $('map'),
+    svg = $('lines');
+  const draw = () => {
+    const W = map.clientWidth,
+      H = map.clientHeight,
+      mb = map.getBoundingClientRect();
+    const hub = map.querySelector('.hub')!.getBoundingClientRect();
+    const hx = hub.left - mb.left + hub.width / 2,
+      hy = hub.top - mb.top + hub.height / 2;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = [...map.querySelectorAll<HTMLElement>('.node')]
+      .map((n) => {
+        const r = n.getBoundingClientRect(),
+          x = r.left - mb.left + r.width / 2,
+          y = r.top - mb.top + r.height / 2;
+        const mx2 = (hx + x) / 2,
+          my2 = (hy + y) / 2 + (y === hy ? 0 : 18);
+        return `<path d="M${hx},${hy} Q${mx2},${my2} ${x},${y}" fill="none" style="stroke:var(--${n.dataset.k || 'g'})" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+      })
+      .join('');
+  };
+  new ResizeObserver(draw).observe(map);
+  document.fonts?.ready.then(draw);
+</script>

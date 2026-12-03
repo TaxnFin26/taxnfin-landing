@@ -1,0 +1,27 @@
+---
+/**
+ * Logotipo de TaxnFin (manual de marca, sección Logotipo). Se usa tal cual:
+ * principal sobre fondos claros, amarillo sobre tinta, tinta sobre amarillo,
+ * blanco sobre fotos u oscuros que no sean tinta. Mínimo 120 px de ancho.
+ */
+interface Props {
+  variant?: 'principal' | 'amarillo' | 'tinta' | 'blanco';
+  width?: number;
+  class?: string;
+  /** Texto alternativo; vacío cuando el enlace que lo envuelve ya lleva nombre. */
+  alt?: string;
+  lazy?: boolean;
+}
+const { variant = 'principal', width = 150, class: cls, alt = 'TaxnFin', lazy = false } = Astro.props;
+const height = Math.round((width * 642) / 1624);
+---
+
+<img
+  class:list={['logo', cls]}
+  src={`/brand/taxnfin-logo-${variant}.svg`}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={lazy ? 'lazy' : undefined}
+  decoding="async"
+/>

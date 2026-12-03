@@ -1,0 +1,49 @@
+---
+/**
+ * Gráfica "Flujo de Efectivo - 13 Semanas" del dashboard: barras de ingresos y
+ * egresos con la línea de saldo. Se calcula al compilar, sin JS en el cliente.
+ */
+import { WEEKS, CRITICAL } from '../../data/demo';
+
+const MAX = 3_000_000;
+const TICKS = [3000, 2250, 1500, 750, 0];
+const n = WEEKS.length;
+const pct = (v: number) => `${((v / MAX) * 100).toFixed(2)}%`;
+const x = (i: number) => ((i + 0.5) / n) * 100;
+const line = WEEKS.map((w, i) => `${i ? 'L' : 'M'}${(x(i) * 10).toFixed(1)} ${(100 - (w.close / MAX) * 100).toFixed(2)}`).join(
+  ' ',
+);
+---
+
+<div class="tf-chart">
+  <div class="tf-chart-y tf-mono">{TICKS.map((t) => <span>{t}k</span>)}</div>
+  <div class="tf-chart-plot">
+    <div class="tf-chart-bars">
+      {
+        WEEKS.map((w) => (
+          <span>
+            <i class="ing" style={`--h:${pct(w.ing)}`} />
+            <i class="egr" style={`--h:${pct(w.egr)}`} />
+          </span>
+        ))
+      }
+    </div>
+    <svg class="tf-chart-line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d={line}></path>
+    </svg>
+    {
+      WEEKS.map((w, i) => (
+        <i
+          class:list={['tf-chart-dot', { low: w.label === CRITICAL.label }]}
+          style={`left:${x(i).toFixed(2)}%;bottom:${pct(w.close)}`}
+        />
+      ))
+    }
+  </div>
+  <div class="tf-chart-x tf-mono">{WEEKS.map((w) => <span class:list={{ low: w.label === CRITICAL.label }}>{w.label}</span>)}</div>
+  <div class="tf-chart-legend">
+    <span><i class="ing"></i>Ingresos</span>
+    <span><i class="egr"></i>Egresos</span>
+    <span><i class="saldo"></i>Saldo</span>
+  </div>
+</div>

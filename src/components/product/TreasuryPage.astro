@@ -1,0 +1,102 @@
+---
+/** Decisiones de Tesorería real (pages/TreasuryDecisions.js): posición y alertas accionables. */
+import Icon from '../Icon.astro';
+import { NOW as now, CRITICAL, MIN_CASH, AR_TOTAL, AR_OVERDUE, mxn } from '../../data/demo';
+
+const porPagar = 3_980_000;
+
+const STATS = [
+  { label: 'Saldo Actual', value: mxn(now.open, 0), tone: 'blue' },
+  { label: 'Por Cobrar', value: mxn(AR_TOTAL, 0), tone: 'green' },
+  { label: 'Por Pagar', value: mxn(porPagar, 0), tone: 'red' },
+  { label: 'Flujo Neto Esperado', value: `+${mxn(AR_TOTAL - porPagar, 0)}`, tone: 'purple' },
+  { label: 'Posición Proyectada', value: mxn(now.open + AR_TOTAL - porPagar, 0), tone: 'emerald' },
+];
+
+const ALERTS = [
+  {
+    level: 'hi',
+    week: `${CRITICAL.label} (${CRITICAL.date})`,
+    badge: 'Saldo Crítico',
+    msg: `El saldo proyectado baja a ${mxn(CRITICAL.close, 0)}, debajo del umbral de ${mxn(MIN_CASH, 0)}`,
+    action: 'Adelanta la cobranza vencida de 3 clientes',
+    impact: `+${mxn(AR_OVERDUE, 0)}`,
+  },
+  {
+    level: 'mid',
+    week: 'S51 (14 dic)',
+    badge: 'Riesgo Cobranza',
+    msg: 'Comercial Cumbres tiene una factura con 21 días de vencida',
+    action: 'Da seguimiento antes del cierre de mes',
+    impact: `+${mxn(96_500, 0)}`,
+  },
+  {
+    level: 'low',
+    week: 'S50 (7 dic)',
+    badge: 'Flexibilidad Pago',
+    msg: 'Dos pagos a proveedores pueden recorrerse una semana',
+    action: 'Muévelos a S53 para cuidar el saldo de diciembre',
+    impact: `+${mxn(180_000, 0)}`,
+  },
+];
+const TABS = [
+  { name: 'Alertas', icon: 'bell' },
+  { name: 'Recomendaciones', icon: 'sparkles' },
+  { name: 'Calendario', icon: 'calendar' },
+  { name: 'Concentración', icon: 'percent' },
+  { name: 'Working Capital', icon: 'chart' },
+];
+---
+
+<figure
+  class="tour-page"
+  data-page="treasury"
+  hidden
+  role="img"
+  aria-label={`Pantalla de ejemplo de Decisiones de Tesorería: saldo actual, por cobrar, por pagar y posición proyectada, con una alerta de saldo crítico en la semana ${CRITICAL.label} y la acción sugerida de adelantar ${mxn(AR_OVERDUE, 0)} de cobranza vencida.`}
+>
+  <div class="tf-banner">
+    <div>
+      <p class="tf-eyebrow">TaxnFin · Cashflow Intelligence</p>
+      <p class="tf-h1">Decisiones de Tesorería</p>
+      <p class="tf-sub">Calendario de pagos y proyecciones</p>
+    </div>
+    <div class="tf-banner-a"><span class="tf-btn glass"><Icon name="refresh" />Actualizar</span></div>
+  </div>
+
+  <div class="tf-stats">
+    {
+      STATS.map((s) => (
+        <div class:list={['tf-stat', s.tone]}>
+          <p>{s.label}</p>
+          <b class="tf-mono">{s.value}</b>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="tf-tabs scroll">
+    {TABS.map((t, i) => <span class:list={{ on: i === 0 }}><Icon name={t.icon} />{t.name}</span>)}
+  </div>
+
+  <div class="tf-card">
+    <p class="tf-ct"><Icon name="bell" class="c-red" />Alertas Accionables</p>
+    <p class="tf-cd">Situaciones que requieren tu atención inmediata</p>
+    <div class="tf-alerts">
+      {
+        ALERTS.map((a) => (
+          <div class:list={['tf-alert', a.level]}>
+            <p class="tf-alert-h">
+              <i />
+              <span class="tf-mono">{a.week}</span>
+              <span class="tf-tag">{a.badge}</span>
+              <b class="tf-mono">{a.impact}</b>
+            </p>
+            <p class="tf-alert-m">{a.msg}</p>
+            <p class="tf-alert-a">→ {a.action}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</figure>

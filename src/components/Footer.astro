@@ -1,0 +1,25 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../data/site';
+
+const home = Astro.url.pathname === '/';
+---
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a href={home ? '#top' : '/'} class="brand" aria-label="TaxnFin, inicio">
+        <Logo variant="principal" width={140} alt="" lazy />
+      </a>
+      <p class="foot-tag">El pulso financiero de tu PyME, en tiempo real.</p>
+    </div>
+    <nav class="foot-links" aria-label="Pie de página">
+      <a href="/blog/">Blog</a>
+      <a href={SITE.app}>App</a>
+      <a href={SITE.donataria}>DonatariaSAT</a>
+      <a href={`mailto:${SITE.email}`}>Contacto</a>
+      <a href={SITE.privacy}>Aviso de privacidad</a>
+    </nav>
+    <p class="foot-copy">© 2026 TaxnFin · Monterrey, Nuevo León · <b>Hecho en México</b></p>
+  </div>
+</footer>

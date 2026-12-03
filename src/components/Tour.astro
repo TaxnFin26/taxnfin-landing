@@ -1,0 +1,158 @@
+---
+/**
+ * Recorrido por la app: el sidebar real funciona como selector y la pantalla
+ * cambia junto con una nota que explica qué resuelve cada módulo.
+ */
+import AppSidebar from './app/AppSidebar.astro';
+import Icon from './Icon.astro';
+import CashflowPage from './product/CashflowPage.astro';
+import AgingPage from './product/AgingPage.astro';
+import FiscalPage from './product/FiscalPage.astro';
+import TreasuryPage from './product/TreasuryPage.astro';
+import BoardPage from './product/BoardPage.astro';
+import IaPage from './product/IaPage.astro';
+
+// Mismo orden que la barra lateral de la app.
+const NOTES = [
+  {
+    key: 'cashflow',
+    name: 'Cash Flow',
+    title: 'Tu caja semana a semana, 52 semanas adelante',
+    text: 'Saldo inicial, ingresos y egresos por categoría y saldo final. Lo real y lo proyectado en la misma tabla, contra tu umbral mínimo de caja.',
+  },
+  {
+    key: 'aging',
+    name: 'Aging CxC / CxP',
+    title: 'Quién te debe, cuánto y desde cuándo',
+    text: 'Antigüedad de cada factura por cobrar y por pagar, de vigente a más de 120 días, con su UUID y su vencimiento.',
+  },
+  {
+    key: 'board',
+    name: 'Reporte Board',
+    title: 'El reporte para tu consejo, en PDF',
+    text: 'Resultados, márgenes, liquidez y solvencia en un reporte ejecutivo listo para descargar.',
+  },
+  {
+    key: 'treasury',
+    name: 'Decisiones / Alertas',
+    title: 'Alertas que te dicen qué hacer',
+    text: 'Cada alerta trae la semana, el motivo, la acción sugerida y su impacto en tu caja.',
+  },
+  {
+    key: 'ia',
+    name: 'IA Ejecutiva',
+    title: 'Un análisis que se lee en un minuto',
+    text: 'Diagnóstico, riesgos y acciones escritos con tus propios números.',
+  },
+  {
+    key: 'fiscal',
+    name: 'Planeación Fiscal',
+    title: 'ISR e IVA antes del día 17',
+    text: 'Provisionales calculados con tus CFDI y tu régimen: persona moral, RESICO o actividad empresarial. Con el calendario de obligaciones del SAT.',
+  },
+];
+---
+
+<section class="sec tour-sec" id="producto">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Recorre la app</p>
+      <h2>Así se ve TaxnFin por dentro</h2>
+      <p class="sub">Elige un módulo en la barra lateral. Son las pantallas reales de la app, con datos de ejemplo.</p>
+    </div>
+
+    <div class="tour rv">
+      <div class="tf tf-win tour-win">
+        <div class="tf-chrome">
+          <span class="tf-dots"><i></i><i></i><i></i></span>
+          <span class="tf-url"><Icon name="lock" />cashflow.taxnfin.com</span>
+          <span class="sample">Datos de ejemplo</span>
+        </div>
+        <div class="tf-shell">
+          <AppSidebar active="cashflow" tabs />
+          <div class="tf-main tour-main">
+            {
+              NOTES.map((n) => (
+                <div class="tour-panel" role="tabpanel" id={`cap-${n.key}`} aria-labelledby={`tab-${n.key}`} tabindex="0" hidden={n.key !== 'cashflow'}>
+                  {n.key === 'cashflow' && <CashflowPage />}
+                  {n.key === 'aging' && <AgingPage />}
+                  {n.key === 'fiscal' && <FiscalPage />}
+                  {n.key === 'treasury' && <TreasuryPage />}
+                  {n.key === 'board' && <BoardPage />}
+                  {n.key === 'ia' && <IaPage />}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="tour-notes" aria-live="polite">
+        {
+          NOTES.map((n, i) => (
+            <div class="tour-note" data-note={n.key} hidden={i !== 0}>
+              <p class="tour-note-k tf-mono">
+                {String(i + 1).padStart(2, '0')} / {String(NOTES.length).padStart(2, '0')} · {n.name}
+              </p>
+              <h3>{n.title}</h3>
+              <p>{n.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { $, $$, reduceMotion } from '../scripts/dom';
+
+  /* Tabs accesibles (flechas arriba/abajo, Inicio, Fin). Cada pantalla recibe
+     "panel:toggle" para arrancar o detener su animación. */
+  const tabs = $$<HTMLButtonElement>('.tour [role="tab"]');
+
+  const select = (tab: HTMLButtonElement, focus: boolean) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.classList.toggle('is-on', on);
+      t.tabIndex = on ? 0 : -1;
+      const key = t.dataset.tab!;
+      const panel = document.getElementById(`cap-${key}`)!;
+      panel.hidden = !on;
+      panel.classList.toggle('is-in', on);
+      const page = $('.tour-page', panel);
+      if (page) page.hidden = !on;
+      page?.dispatchEvent(new CustomEvent('panel:toggle', { detail: { on } }));
+      const note = $(`[data-note="${key}"]`);
+      if (note) note.hidden = !on;
+    });
+    if (focus) tab.focus();
+
+    // En móvil la barra lateral es una tira horizontal: centra la opción activa.
+    const list = tab.closest<HTMLElement>('.tf-nav');
+    if (list && list.scrollWidth > list.clientWidth) {
+      list.scrollTo({
+        left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
+    }
+  };
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab, false));
+    tab.addEventListener('keydown', (e) => {
+      const target: Record<string, number> = {
+        ArrowDown: i + 1,
+        ArrowRight: i + 1,
+        ArrowUp: i - 1,
+        ArrowLeft: i - 1,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      if (!(e.key in target)) return;
+      e.preventDefault();
+      select(tabs[(target[e.key] + tabs.length) % tabs.length], true);
+    });
+  });
+</script>

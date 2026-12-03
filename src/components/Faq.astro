@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import { FAQ } from '../data/faq';
+import { SITE } from '../data/site';
+---
+
+<section class="sec" id="faq">
+  <div class="wrap sec-split">
+    <div class="sec-head faq-head rv">
+      <p class="eyebrow">Preguntas frecuentes</p>
+      <h2>Lo que todos preguntan antes de empezar</h2>
+      <p class="sub">¿Tienes otra duda? Escríbenos a <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+    <div class="faq rv">
+      {
+        FAQ.map(({ q, a }) => (
+          <details>
+            <summary>
+              {q}
+              <span class="faq-ic">
+                <Icon name="plus" />
+              </span>
+            </summary>
+            <div class="faq-a">
+              <p>{a}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { $, $$, reduceMotion } from '../scripts/dom';
+
+  /* Acordeón: una pregunta abierta a la vez. Con movimiento, abre y cierra con altura animada;
+     con movimiento reducido usa el comportamiento nativo de <details>. */
+  const items = $$<HTMLDetailsElement>('.faq details');
+
+  const close = (d: HTMLDetailsElement) => {
+    const body = $('.faq-a', d);
+    if (!body || reduceMotion) {
+      d.open = false;
+      return;
+    }
+    gsap.to(body, {
+      height: 0,
+      autoAlpha: 0,
+      duration: 0.28,
+      ease: 'power2.in',
+      overwrite: true,
+      onComplete: () => {
+        d.open = false;
+        gsap.set(body, { clearProps: 'height,opacity,visibility' });
+      },
+    });
+  };
+
+  const open = (d: HTMLDetailsElement) => {
+    items.forEach((other) => other !== d && other.open && close(other));
+    d.open = true;
+    const body = $('.faq-a', d);
+    if (!body || reduceMotion) return;
+    gsap.fromTo(
+      body,
+      { height: 0, autoAlpha: 0 },
+      { height: 'auto', autoAlpha: 1, duration: 0.42, ease: 'power3.out', overwrite: true, clearProps: 'height,opacity,visibility' },
+    );
+  };
+
+  items.forEach((d) => {
+    $('summary', d)?.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (d.open) close(d);
+      else open(d);
+    });
+  });
+</script>

@@ -1,0 +1,46 @@
+---
+/** Del Excel a TaxnFin: tres dolores, cada uno con la respuesta de la app. */
+import Icon from './Icon.astro';
+const PAINS = [
+  {
+    pain: 'El cierre mensual llega tarde',
+    detail: 'Cuando ves los números, el mes ya pasó.',
+    fix: 'Cash Flow se actualiza con cada CFDI y cada estado de cuenta.',
+  },
+  {
+    pain: 'Nadie sabe cuánta caja habrá en 8 semanas',
+    detail: 'La proyección vive en la cabeza de una persona.',
+    fix: 'Saldo final proyectado semana a semana, contra tu umbral mínimo.',
+  },
+  {
+    pain: 'Los impuestos se enteran el día 17',
+    detail: 'El ISR y el IVA llegan como sorpresa, no como plan.',
+    fix: 'Planeación Fiscal calcula tus provisionales antes del vencimiento.',
+  },
+];
+---
+
+<section class="sec" id="problema">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">El problema</p>
+      <h2>Tu dinero no debería vivir en cinco Excel</h2>
+      <p class="sub">Cada archivo cuenta una versión distinta, y ninguna está al día.</p>
+    </div>
+    <div class="pains">
+      {
+        PAINS.map((p, i) => (
+          <article class="pain rv">
+            <span class="pain-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.pain}</h3>
+            <p>{p.detail}</p>
+            <p class="pain-fix">
+              <Icon name="check" />
+              {p.fix}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

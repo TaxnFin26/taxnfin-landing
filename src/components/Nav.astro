@@ -1,0 +1,60 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { SITE } from '../data/site';
+
+// Fuera del inicio, los enlaces de sección regresan a la portada.
+const home = Astro.url.pathname === '/';
+const to = (hash: string) => (home ? hash : `/${hash}`);
+const inBlog = Astro.url.pathname.startsWith('/blog');
+---
+
+<header class:list={['nav', { solid: !home }]} id="nav">
+  <div class="wrap nav-in">
+    <a href={home ? '#top' : '/'} class="brand" aria-label="TaxnFin, inicio">
+      <Logo variant="principal" width={150} alt="" />
+      <span class="beta">Beta</span>
+    </a>
+    <nav class="nav-links" id="navMenu" aria-label="Principal">
+      <a href={to('#producto')}>Producto</a>
+      <a href={to('#como-funciona')}>Cómo funciona</a>
+      <a href={to('#fiscal')}>Fiscal</a>
+      <a href={to('#faq')}>FAQ</a>
+      <a href="/blog/" aria-current={inBlog ? 'page' : undefined}>Blog</a>
+      <a class="nav-login-m" href={SITE.app}>Iniciar sesión</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="nav-login" href={SITE.app}>Iniciar sesión</a>
+      <a class="btn btn-dark btn-sm" href={to('#demo')}>Agenda una demo</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Abrir menú">
+        <Icon name="menu" class="ico-open" />
+        <Icon name="x" class="ico-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { $, $$ } from '../scripts/dom';
+
+  const nav = $('#nav')!;
+  const toggle = $<HTMLButtonElement>('.nav-toggle', nav)!;
+
+  const setStuck = () => nav.classList.toggle('is-stuck', scrollY > 24);
+  addEventListener('scroll', setStuck, { passive: true });
+  setStuck();
+
+  const setMenu = (open: boolean) => {
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  };
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  $$('#navMenu a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+</script>

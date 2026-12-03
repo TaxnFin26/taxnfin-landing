@@ -1,0 +1,119 @@
+---
+/**
+ * Maqueta del "Dashboard Ejecutivo" real (frontend/src/pages/Dashboard.js):
+ * banner, tarjetas de saldo, Semáforo de Decisiones, gráfica de flujo y
+ * "¿Qué Hacer Ahora?".
+ */
+import Icon from './Icon.astro';
+import AppSidebar from './app/AppSidebar.astro';
+import FlowChart from './app/FlowChart.astro';
+import { COMPANY, OPENING, WEEKS, CRITICAL, AR_TOTAL, AR_OVERDUE, NET_BURN, BURN, COLLECT_RATIO, RUNWAY, mxn } from '../data/demo';
+
+const last = WEEKS[WEEKS.length - 1];
+const avgNet = -NET_BURN;
+const cobranza = Math.round(COLLECT_RATIO * 100);
+const overduePct = Math.round((AR_OVERDUE / AR_TOTAL) * 100);
+
+const SEMAFORO = [
+  { name: 'Liquidez', tone: 'a', value: `${RUNWAY} semanas`, text: 'Caja justa: vigila cobranza y pagos grandes' },
+  { name: 'Cobranza', tone: 'a', value: `${cobranza}%`, text: 'Cobranza por debajo de los pagos: dar seguimiento' },
+  { name: 'Egresos', tone: 'a', value: '+12% vs mes ant.', text: `Burn rate subió moderado: ${mxn(BURN, 0)}/sem actual` },
+  { name: 'Cartera Vencida', tone: 'g', value: `${overduePct}%`, text: 'Cartera sana: la mayoría al corriente' },
+];
+---
+
+<figure
+  class="tf tf-win hero-app"
+  data-hero
+  role="img"
+  aria-label={`Vista de ejemplo del Dashboard Ejecutivo de TaxnFin para ${COMPANY.name}: saldo inicial de ${mxn(OPENING, 0)}, saldo final proyectado de ${mxn(last.close, 0)}, semáforo de decisiones con liquidez, cobranza, egresos y cartera vencida, gráfica de flujo de efectivo a 13 semanas y acciones recomendadas.`}
+>
+  <div class="tf-chrome">
+    <span class="tf-dots"><i></i><i></i><i></i></span>
+    <span class="tf-url"><Icon name="lock" />cashflow.taxnfin.com</span>
+    <span class="sample">Datos de ejemplo</span>
+  </div>
+
+  <div class="tf-shell">
+    <AppSidebar active="dashboard" />
+
+    <div class="tf-main">
+      <div class="tf-banner">
+        <div>
+          <p class="tf-eyebrow">TaxnFin · Cashflow Intelligence</p>
+          <p class="tf-h1">Dashboard Ejecutivo</p>
+          <p class="tf-sub">Flujo de efectivo · 13 semanas rolling</p>
+        </div>
+        <div class="tf-banner-a">
+          <span class="tf-btn glass"><Icon name="dollar" />Actualizar Tasas</span>
+          <span class="tf-btn glass"><Icon name="refresh" />Actualizar</span>
+        </div>
+      </div>
+
+      <div class="tf-kpis">
+        <div class="tf-kpi tf-kpi-hero">
+          <span class="tf-kpi-tab">Hoy</span>
+          <p class="tf-kpi-l">Saldo Inicial <Icon name="pencil" /></p>
+          <p class="tf-kpi-v tf-mono" data-count={OPENING} data-decimals="2" data-prefix="$">{mxn(OPENING)}</p>
+          <p class="tf-kpi-s">Consolidado en MXN</p>
+        </div>
+        <div class="tf-kpi">
+          <p class="tf-kpi-l">Saldo Final Proyectado ({last.label}) <Icon name="wallet" class="end" /></p>
+          <p class="tf-kpi-v tf-mono" data-count={last.close} data-decimals="2" data-prefix="$">{mxn(last.close)}</p>
+          <p class="tf-kpi-s up"><Icon name="upright" />Tendencia positiva</p>
+        </div>
+        <div class="tf-kpi">
+          <p class="tf-kpi-l">Flujo Promedio (4 sem) <Icon name="trend" class="end" /></p>
+          <p class="tf-kpi-v tf-mono neg" data-count={avgNet} data-decimals="2" data-prefix="$">{mxn(avgNet)}</p>
+          <p class="tf-kpi-s">por semana</p>
+        </div>
+      </div>
+
+      <div class="tf-card">
+        <p class="tf-ct"><Icon name="alertcircle" class="c-indigo" />Semáforo de Decisiones</p>
+        <p class="tf-cd">Estado actual de las áreas clave del negocio</p>
+        <div class="tf-sem">
+          {
+            SEMAFORO.map((s) => (
+              <div class:list={['tf-tile', s.tone]}>
+                <p class="tf-tile-n">
+                  <i />
+                  {s.name}
+                </p>
+                <p class="tf-tile-v tf-mono">{s.value}</p>
+                <p class="tf-tile-t">{s.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="tf-row2">
+        <div class="tf-card">
+          <p class="tf-ct">Flujo de Efectivo - 13 Semanas</p>
+          <p class="tf-cd">Ingresos, egresos y saldo acumulado</p>
+          <FlowChart />
+        </div>
+
+        <div class="tf-card bt-green">
+          <p class="tf-ct"><Icon name="circlecheck" class="c-green" />¿Qué Hacer Ahora?</p>
+          <p class="tf-cd">Acciones recomendadas basadas en tu flujo</p>
+          <div class="tf-recs">
+            <div class="tf-rec hi">
+              <p class="tf-rec-t">
+                <Icon name="alert" />Acelerar gestión de cobranza<span class="tf-tag red tf-mono">{overduePct}% vencido</span>
+              </p>
+              <p>Cartera CxC vencida: {mxn(AR_OVERDUE)} de {mxn(AR_TOTAL)} MXN brutos</p>
+              <p>Semana {CRITICAL.label} ({CRITICAL.date}) proyecta el menor saldo: {mxn(CRITICAL.close)}</p>
+            </div>
+            <div class="tf-rec mid">
+              <p class="tf-rec-t"><Icon name="filecheck" />Conciliar CFDIs pendientes</p>
+              <p>26 facturas sin conciliar</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+<!-- Las animaciones (contadores, gráfica, entrada) viven en src/scripts/motion.ts. -->

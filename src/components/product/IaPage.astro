@@ -1,0 +1,146 @@
+---
+/**
+ * IA Ejecutiva real (pages/AdvancedFeatures.js) con el análisis narrativo de la app,
+ * que se escribe en vivo: Diagnóstico Principal, Riesgos Críticos y Acciones Inmediatas.
+ */
+import Icon from '../Icon.astro';
+import { CRITICAL, MIN_CASH, AR_OVERDUE, COLLECT_RATIO, mxn } from '../../data/demo';
+
+const TOOLS = [
+  { name: 'Análisis Predictivo', sub: 'Proyección con IA', icon: 'sparkles', tone: 'green', cta: 'Ejecutar' },
+  { name: 'Auto-Conciliación', sub: 'Matching inteligente', icon: 'zap', tone: 'amber', cta: 'Ejecutar' },
+  { name: 'Alertas', sub: 'Monitoreo automático', icon: 'bell', tone: 'red', cta: 'Verificar' },
+  { name: 'Escenarios', sub: 'Qué pasaría si', icon: 'branch', tone: 'violet', cta: 'Crear' },
+];
+
+const BLOCKS = [
+  { h: 'Diagnóstico Principal' },
+  {
+    p: `La cobranza cubre ${Math.round(COLLECT_RATIO * 100)}% de los pagos de las últimas cuatro semanas y el saldo baja cada semana hasta ${CRITICAL.label}.`,
+  },
+  { h: 'Riesgos Críticos' },
+  { li: `Semana ${CRITICAL.label}: saldo de ${mxn(CRITICAL.close, 0)}, debajo del umbral de ${mxn(MIN_CASH, 0)}.` },
+  { li: `Cartera vencida de ${mxn(AR_OVERDUE, 0)} en 3 facturas.` },
+  { h: 'Acciones Inmediatas' },
+  { li: 'Cobrar primero a Comercial Cumbres y Constructora Obispado.' },
+  { li: 'Recorrer a S53 los pagos a proveedores sin recargo.' },
+];
+const summary = BLOCKS.map((b) => b.h ?? b.p ?? b.li).join(' ');
+---
+
+<figure
+  class="tour-page"
+  data-page="ia"
+  hidden
+  role="img"
+  aria-label={`Pantalla de ejemplo de IA Ejecutiva con un análisis generado por IA. ${summary}`}
+>
+  <div class="tf-banner">
+    <div>
+      <p class="tf-eyebrow">TaxnFin · Cashflow Intelligence</p>
+      <p class="tf-h1">IA Ejecutiva</p>
+      <p class="tf-sub">Inteligencia artificial aplicada a tus finanzas</p>
+    </div>
+    <div class="tf-banner-a"><span class="tf-btn glass"><Icon name="file" />Exportar PDF</span></div>
+  </div>
+
+  <div class="tf-kgrid k4">
+    {
+      TOOLS.map((t, i) => (
+        <div class:list={['tf-tool', t.tone, { opt: i > 1 }]}>
+          <p class="tf-tool-t">
+            <Icon name={t.icon} />
+            {t.name}
+          </p>
+          <p class="tf-tool-s">{t.sub}</p>
+          <span class="tf-tool-b">{t.cta}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="tf-card tf-ai">
+    <p class="tf-ct">
+      Resultados del Análisis Predictivo
+      <span class="tf-ai-status"><i></i><span data-status>Generando análisis...</span></span>
+    </p>
+    <div class="tf-ai-out">
+      {
+        BLOCKS.map((b) =>
+          b.h ? (
+            <p class="tf-ai-h" data-type="instant">{b.h}</p>
+          ) : (
+            <p class:list={['tf-ai-p', { li: !!b.li }]} data-type>
+              {b.p ?? b.li}
+            </p>
+          ),
+        )
+      }
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { $, $$, reduceMotion } from '../../scripts/dom';
+
+  /* El análisis se "transmite" bloque por bloque cada vez que se abre IA Ejecutiva,
+     igual que el streaming de la app. */
+  const page = $('.tour-page[data-page="ia"]');
+  const card = $('.tf-ai', page ?? document);
+  const status = $('[data-status]', page ?? document);
+  const blocks = $$('[data-type]', page ?? document);
+  const texts = blocks.map((b) => b.textContent?.trim() ?? '');
+  let timer = 0;
+
+  const finish = () => {
+    blocks.forEach((b, i) => {
+      b.textContent = texts[i];
+      b.classList.add('is-in');
+    });
+    card?.classList.add('is-done');
+    if (status) status.textContent = 'Análisis listo';
+  };
+
+  const run = () => {
+    clearTimeout(timer);
+    if (!card) return;
+    if (reduceMotion) return finish();
+
+    card.classList.remove('is-done');
+    if (status) status.textContent = 'Generando análisis...';
+    blocks.forEach((b) => {
+      b.textContent = '';
+      b.classList.remove('is-in');
+    });
+
+    let block = 0;
+    let char = 0;
+    const step = () => {
+      if (block >= blocks.length) return finish();
+      const el = blocks[block];
+      const text = texts[block];
+      el.classList.add('is-in');
+      if (el.dataset.type === 'instant') {
+        el.textContent = text;
+        block += 1;
+        timer = window.setTimeout(step, 180);
+        return;
+      }
+      char += 2;
+      el.textContent = text.slice(0, char);
+      if (char >= text.length) {
+        block += 1;
+        char = 0;
+        timer = window.setTimeout(step, 220);
+      } else {
+        timer = window.setTimeout(step, 18);
+      }
+    };
+    timer = window.setTimeout(step, 300);
+  };
+
+  page?.addEventListener('panel:toggle', (e) => {
+    if ((e as CustomEvent<{ on: boolean }>).detail.on) run();
+    else clearTimeout(timer);
+  });
+</script>

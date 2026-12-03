@@ -1,0 +1,77 @@
+---
+/** Aging de Cartera real (pages/Transactions.js): antigüedad por bucket y por factura. */
+import Icon from '../Icon.astro';
+import { AGING, AR_TOTAL, AR_OVERDUE, mxn } from '../../data/demo';
+
+const ROWS = [
+  { bucket: '91-120 días', tone: 'red2', client: 'Constructora Obispado', uuid: '8C2E91A4-77B', due: '12/08/2026', days: 103, total: 74_000 },
+  { bucket: '31-60 días', tone: 'orange', client: 'Transportes Mitras', uuid: '3F60D2B8-1A9', due: '05/10/2026', days: 49, total: 42_000 },
+  { bucket: '1-30 días', tone: 'yellow', client: 'Comercial Cumbres', uuid: 'A71B04CE-5D2', due: '02/11/2026', days: 21, total: 96_500 },
+  { bucket: 'Vigente', tone: 'green', client: 'Grupo Altavista', uuid: '6F1A2B3C-4D5', due: '14/12/2026', days: 0, total: 1_240_000 },
+  { bucket: 'Vigente', tone: 'green', client: 'Ferretera San Pedro', uuid: 'D90C6E17-B83', due: '21/12/2026', days: 0, total: 642_500 },
+];
+---
+
+<figure
+  class="tour-page"
+  data-page="aging"
+  hidden
+  role="img"
+  aria-label={`Pantalla de ejemplo de Aging de Cartera: ${mxn(AR_TOTAL, 0)} por cobrar repartidos en vigente, 1 a 30, 31 a 60, 61 a 90, 91 a 120 y más de 120 días. ${mxn(AR_OVERDUE, 0)} vencidos en 3 facturas.`}
+>
+  <div class="tf-banner">
+    <div>
+      <p class="tf-eyebrow">TaxnFin · Cashflow Intelligence</p>
+      <p class="tf-h1">Aging de Cartera</p>
+      <p class="tf-sub">Análisis de antigüedad de Cuentas por Cobrar y por Pagar</p>
+    </div>
+  </div>
+
+  <div class="tf-tabs">
+    <span class="on"><Icon name="trend" />Cuentas por Cobrar</span>
+    <span><Icon name="trenddown" />Cuentas por Pagar</span>
+  </div>
+
+  <div class="tf-buckets">
+    {
+      AGING.map((b) => (
+        <div class:list={['tf-bucket', b.tone]}>
+          <p class="tf-bucket-l">{b.label}</p>
+          <p class="tf-bucket-v tf-mono">{mxn(b.total, 0)}</p>
+          <p class="tf-bucket-s">{b.count} {b.count === 1 ? 'factura' : 'facturas'}</p>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="tf-card flush">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Antigüedad</th>
+          <th>Cliente</th>
+          <th class="opt">UUID</th>
+          <th class="opt">Vencimiento</th>
+          <th class="num opt">Días Venc.</th>
+          <th class="num hl-green">Total MXN</th>
+          <th class="num hl-blue opt">Pend. MXN</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          ROWS.map((r) => (
+            <tr class:list={{ 'row-red': r.days > 90 }}>
+              <td><span class:list={['tf-tag', r.tone]}>{r.bucket}</span></td>
+              <td class="strong">{r.client}</td>
+              <td class="tf-mono muted opt">{r.uuid}...</td>
+              <td class="tf-mono opt">{r.due}</td>
+              <td class:list={['num tf-mono opt', { 'c-red': r.days > 0 }]}>{r.days}</td>
+              <td class="num tf-mono hl-green">{mxn(r.total)}</td>
+              <td class="num tf-mono hl-blue opt">{mxn(r.total)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</figure>

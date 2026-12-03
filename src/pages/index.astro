@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Problem from '../components/Problem.astro';
+import Tour from '../components/Tour.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import Mexico from '../components/Mexico.astro';
+import Security from '../components/Security.astro';
+import Faq from '../components/Faq.astro';
+import Blog from '../components/Blog.astro';
+import DemoForm from '../components/DemoForm.astro';
+import Cta from '../components/Cta.astro';
+import { SITE } from '../data/site';
+import { FAQ } from '../data/faq';
+
+const url = new URL('/', Astro.site).href;
+const image = new URL(SITE.ogImage, Astro.site).href;
+
+const softwareLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE.name,
+  url,
+  image,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'es-MX',
+  description: SITE.description,
+  featureList: [
+    'Flujo de caja proyectado a 52 semanas',
+    'Aging de cuentas por cobrar y por pagar',
+    'Planeación fiscal: ISR e IVA por régimen',
+    'Alertas y decisiones de tesorería',
+    'Reporte Board en PDF',
+    'Análisis ejecutivo con IA',
+  ],
+  audience: { '@type': 'BusinessAudience', audienceType: 'PyMEs mexicanas' },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url,
+    logo: new URL('/brand/taxnfin-logo-principal.png', Astro.site).href,
+    email: SITE.email,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Monterrey',
+      addressRegion: 'Nuevo León',
+      addressCountry: 'MX',
+    },
+  },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+---
+
+<Base>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(softwareLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  </Fragment>
+
+  <Hero />
+  <Problem />
+  <Tour />
+  <HowItWorks />
+  <Mexico />
+  <Security />
+  <Faq />
+  <Blog />
+  <DemoForm />
+  <Cta />
+</Base>
+
+<script>
+  import '../scripts/motion';
+</script>

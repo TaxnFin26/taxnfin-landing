@@ -1,0 +1,31 @@
+---
+/** Portada: las entradas más recientes del blog. La primera va destacada. */
+import Icon from './Icon.astro';
+import PostCard from './PostCard.astro';
+import { POSTS } from '../data/blog';
+
+const [first, ...rest] = POSTS.slice(0, 3);
+---
+
+<section class="sec sec-soft" id="blog">
+  <div class="wrap">
+    <div class="blog-head rv">
+      <div class="sec-head">
+        <p class="eyebrow">Blog y noticias</p>
+        <h2>Lo que cambia en impuestos y finanzas, explicado para tu PyME</h2>
+        <p class="sub">Guías con fechas, artículos de ley y calculadoras para decidir a tiempo.</p>
+      </div>
+      <a class="blog-all" href="/blog/">Ve todo el blog <Icon name="arrow" /></a>
+    </div>
+    <div class="blog-grid">
+      {first && <div class="rv"><PostCard post={first} featured /></div>}
+      {
+        rest.map((post) => (
+          <div class="rv">
+            <PostCard post={post} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

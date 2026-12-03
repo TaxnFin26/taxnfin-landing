@@ -1,0 +1,98 @@
+---
+/** Planeación Fiscal real (pages/PlaneacionFiscal.jsx): KPIs del periodo y Calendario SAT. */
+import Icon from '../Icon.astro';
+import { COMPANY, TAX, mxn } from '../../data/demo';
+
+const TABS = ['Resumen', 'Calendario SAT', 'IVA & Deducciones', 'Retenciones', 'Estrategias IA'];
+const KPIS = [
+  { label: `ISR provisional · ${COMPANY.period}`, value: mxn(TAX.isr), sub: `CU ${TAX.cu} × 30%`, tag: `Vence ${TAX.due}`, tone: 'red' },
+  {
+    label: `IVA por pagar · ${COMPANY.period}`,
+    value: mxn(TAX.iva),
+    sub: `Trasladado ${mxn(TAX.ivaTrasladado, 0)} − Acreditable ${mxn(TAX.ivaAcreditable, 0)}`,
+    tag: `Vence ${TAX.due}`,
+    tone: 'red',
+  },
+  { label: 'Coeficiente de utilidad', value: TAX.cu, sub: 'Declaración anual anterior', tag: 'manual', tone: 'gray' },
+  {
+    label: 'ISR anual estimado',
+    value: mxn(TAX.isrAnual),
+    sub: `Pagado ${mxn(TAX.isrPagado, 0)} · Por pagar ${mxn(TAX.isrPorPagar, 0)}`,
+    tag: 'cierre 2026',
+    tone: 'green',
+  },
+];
+const CALENDAR = [
+  { name: 'Pago provisional ISR + IVA definitivo', amount: mxn(TAX.isr + TAX.iva), due: TAX.due, status: `en ${TAX.dueIn} días`, tone: 'amber' },
+  { name: 'Retenciones ISR/IVA (honorarios, arrendamiento, fletes, RESICO)', amount: mxn(9_800), due: TAX.due, status: `en ${TAX.dueIn} días`, tone: 'amber' },
+  { name: 'DIOT', amount: '-', due: '31 dic', status: 'proyectado', tone: 'gray' },
+];
+---
+
+<figure
+  class="tour-page"
+  data-page="fiscal"
+  hidden
+  role="img"
+  aria-label={`Pantalla de ejemplo de Planeación Fiscal para una persona moral: ISR provisional de ${mxn(TAX.isr, 0)} e IVA por pagar de ${mxn(TAX.iva, 0)}, ambos con vencimiento el ${TAX.due}, y el calendario de obligaciones ante el SAT.`}
+>
+  <div class="tf-banner">
+    <div>
+      <p class="tf-eyebrow">TaxnFin · Cashflow Intelligence</p>
+      <p class="tf-h1">Planeación Fiscal</p>
+      <p class="tf-sub">Proyecta tus impuestos, anticipa obligaciones SAT y detecta ahorros — Ejercicio 2026</p>
+    </div>
+    <div class="tf-banner-a"><span class="tf-btn glass"><Icon name="settings" />Parámetros</span></div>
+  </div>
+
+  <div class="tf-regime">
+    <span>Régimen fiscal de la empresa (catálogo SAT)</span>
+    <b>601 · General de Ley Personas Morales</b>
+  </div>
+
+  <div class="tf-pills scroll">
+    {TABS.map((t, i) => <span class:list={{ on: i === 1 }}>{t}</span>)}
+  </div>
+
+  <div class="tf-kgrid k4">
+    {
+      KPIS.map((kpi) => (
+        <div class="tf-kcard">
+          <p class="tf-kcard-t">
+            {kpi.label}
+            <span class:list={['tf-tag', kpi.tone]}>{kpi.tag}</span>
+          </p>
+          <p class="tf-big tf-mono">{kpi.value}</p>
+          <p class="tf-kcard-s">{kpi.sub}</p>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="tf-card flush">
+    <table class="tf-table">
+      <thead>
+        <tr>
+          <th>Obligación</th>
+          <th class="opt">Periodo</th>
+          <th class="num">Monto estimado</th>
+          <th>Vence</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          CALENDAR.map((row) => (
+            <tr>
+              <td class="strong wrap">{row.name}</td>
+              <td class="opt">{COMPANY.period}</td>
+              <td class="num tf-mono">{row.amount}</td>
+              <td class="tf-mono">{row.due}</td>
+              <td><span class:list={['tf-tag', row.tone]}>{row.status}</span></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</figure>

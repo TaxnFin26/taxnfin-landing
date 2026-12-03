@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { SITE } from '../../data/site';
+import { POSTS, postUrl } from '../../data/blog';
+
+const [first, ...rest] = POSTS;
+
+const blogLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Blog de TaxnFin',
+  url: new URL('/blog/', Astro.site).href,
+  inLanguage: 'es-MX',
+  publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  blogPost: POSTS.map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.title,
+    url: new URL(postUrl(p), Astro.site).href,
+    datePublished: p.date,
+  })),
+};
+---
+
+<Base
+  title="Blog · TaxnFin"
+  description="Noticias y guías de impuestos y finanzas para PyMEs en México: reformas, fechas clave y calculadoras."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(blogLd)} />
+  </Fragment>
+
+  <section class="blog-page">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Blog y noticias</p>
+        <h1>Lo que cambia en impuestos y finanzas, explicado para tu PyME</h1>
+        <p class="sub">Guías con fechas, artículos de ley y calculadoras para decidir a tiempo.</p>
+      </div>
+      <div class="blog-grid">
+        {first && <PostCard post={first} featured as="h2" />}
+        {rest.map((post) => <PostCard post={post} as="h2" />)}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+---
+
+<section class="cta-sec">
+  <div class="wrap">
+    <div class="cta rv">
+      <h2>Conoce tu caja de las próximas 52 semanas</h2>
+      <p>Una demo de 30 minutos, con tus propios números.</p>
+      <div class="cta-row">
+        <a class="btn btn-dark btn-lg" href="#demo" data-magnetic>Agenda una demo<Icon name="arrow" /></a>
+        <a class="btn btn-outline btn-lg" href={SITE.app}>Inicia sesión</a>
+      </div>
+    </div>
+  </div>
+</section>

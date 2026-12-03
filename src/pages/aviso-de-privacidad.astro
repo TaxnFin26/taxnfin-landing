@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+
+// PENDIENTE ANTES DE PUBLICAR: este aviso solo describe lo que la landing hace hoy.
+// Falta la identidad y el domicilio del responsable (razón social), el procedimiento
+// formal de derechos ARCO y la revisión de un abogado conforme a la LFPDPPP.
+---
+
+<Base
+  title="Aviso de privacidad · TaxnFin"
+  description="Cómo usa TaxnFin los datos que compartes al solicitar una demo."
+  noindex
+>
+  <div class="legal">
+    <a class="back" href="/">← Volver al inicio</a>
+    <h1>Aviso de privacidad</h1>
+
+    <h2>Qué datos recabamos</h2>
+    <p>Cuando solicitas una demo en este sitio nos compartes:</p>
+    <ul>
+      <li>Nombre, teléfono de trabajo y correo electrónico empresarial.</li>
+      <li>Nombre de tu empresa y tu función en ella.</li>
+      <li>Los temas que te interesa resolver, cómo llevas tu contabilidad y cuántas facturas emites al mes.</li>
+    </ul>
+
+    <h2>Para qué los usamos</h2>
+    <p>Para contactarte y coordinar tu demo de TaxnFin. Tus datos no se comparten ni se usan para otro fin.</p>
+
+    <h2>Tus derechos</h2>
+    <p>
+      Puedes pedir en cualquier momento acceder a tus datos, corregirlos, eliminarlos u oponerte a su uso escribiendo a
+      <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+    </p>
+
+    <h2>Contacto</h2>
+    <p>TaxnFin · Monterrey, México · <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+  </div>
+</Base>

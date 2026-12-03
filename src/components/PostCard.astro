@@ -1,0 +1,30 @@
+---
+/** Tarjeta de una entrada del blog. `featured` la pone a lo ancho, con la portada a la izquierda. */
+import Icon from './Icon.astro';
+import { formatDate, formatDateShort, postUrl, type Post } from '../data/blog';
+
+interface Props {
+  post: Post;
+  featured?: boolean;
+  /** Nivel del título según la página donde vive la tarjeta. */
+  as?: 'h2' | 'h3';
+}
+const { post, featured = false, as: Heading = 'h3' } = Astro.props;
+---
+
+<article class:list={['post-card', { 'is-featured': featured }]}>
+  <div class="post-media">
+    <img src={post.cover} alt={post.coverAlt} width="1200" height="760" loading="lazy" decoding="async" />
+  </div>
+  <div class="post-body">
+    <span class="post-cat">{post.category}</span>
+    <Heading class="post-title"><a href={postUrl(post)}>{post.title}</a></Heading>
+    <p class="post-excerpt">{post.excerpt}</p>
+    <p class="post-meta">
+      <time datetime={post.date} title={formatDate(post.date)}>{formatDateShort(post.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{post.minutes} min de lectura</span>
+    </p>
+    <span class="post-more" aria-hidden="true">Leer artículo <Icon name="arrow" /></span>
+  </div>
+</article>

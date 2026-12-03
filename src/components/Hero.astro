@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import AppMock from './AppMock.astro';
+---
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="badge" data-hero>Inteligencia financiera con IA · Hecho en México</p>
+      <h1 data-hero data-split>El pulso financiero de tu PyME, <span class="hl">en tiempo real</span></h1>
+      <p class="lead" data-hero>
+        Conecta tu contabilidad, tus CFDI del SAT y tus estados de cuenta. TaxnFin proyecta tu flujo de caja y te dice qué
+        atender esta semana.
+      </p>
+      <div class="cta-row" data-hero>
+        <a class="btn btn-primary btn-lg" href="#demo" data-magnetic>Agenda una demo<Icon name="arrow" /></a>
+        <a class="btn btn-outline btn-lg" href="#como-funciona">Ve cómo funciona</a>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <AppMock />
+    </div>
+  </div>
+  <div class="strip">
+    <div class="wrap strip-in" data-hero>
+      <span class="strip-l">Se conecta con</span>
+      <span class="chip"><Icon name="filecheck" />SAT · CFDI 4.0</span>
+      <span class="chip"><Icon name="plug" />ERPs contables</span>
+      <span class="chip"><Icon name="sheet" />Estados de cuenta en PDF y Excel</span>
+    </div>
+  </div>
+</section>

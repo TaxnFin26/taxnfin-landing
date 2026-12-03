@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+
+const ITEMS = [
+  { icon: 'lock', title: 'Cifrado en tránsito', text: 'Tu información viaja cifrada entre tu navegador y la plataforma.' },
+  { icon: 'users', title: 'Acceso por roles', text: 'Cada persona entra con autenticación y ve lo que le corresponde.' },
+  { icon: 'database', title: 'Respaldos diarios', text: 'Tu información se respalda todos los días.' },
+  { icon: 'building', title: 'Aislamiento por empresa', text: 'Los datos de cada empresa viven separados de los demás.' },
+];
+---
+
+<section class="sec sec-soft" id="seguridad">
+  <div class="wrap sec-split">
+    <div class="rv">
+      <p class="eyebrow">Seguridad</p>
+      <h2>Tus datos son tuyos</h2>
+      <p class="sub">Nunca se comparten ni se usan para otro fin.</p>
+    </div>
+    <ul class="sec-list">
+      {
+        ITEMS.map((item) => (
+          <li class="rv">
+            <span class="sec-ic">
+              <Icon name={item.icon} />
+            </span>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

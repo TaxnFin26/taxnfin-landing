@@ -1,0 +1,140 @@
+---
+/**
+ * Réplica del sidebar de la app (frontend/src/components/Layout.js, tema oscuro).
+ * Con `tabs`, los módulos del recorrido son botones que cambian la pantalla.
+ */
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import { COMPANY } from '../../data/demo';
+
+interface Props {
+  active: string;
+  tabs?: boolean;
+}
+const { active, tabs = false } = Astro.props;
+
+type Item = {
+  key: string;
+  name: string;
+  icon?: string;
+  badge?: string;
+  badgeStyle?: 'pro' | 'mx';
+  group?: boolean;
+  tab?: boolean;
+  sub?: Item[];
+};
+
+const NAV: { section: string; items: Item[] }[] = [
+  {
+    section: 'Principal',
+    items: [
+      { key: 'dashboard', name: 'Dashboard', icon: 'dashboard' },
+      { key: 'cashflow', name: 'Cash Flow', icon: 'trend', tab: true },
+      { key: 'payments', name: 'Cobranza y Pagos', icon: 'card' },
+      { key: 'aging', name: 'Aging CxC / CxP', icon: 'swap', tab: true },
+    ],
+  },
+  {
+    section: 'Operaciones',
+    items: [{ key: 'bank', name: 'Cuentas y Bancos', icon: 'building', group: true }],
+  },
+  {
+    section: 'CFO Digital',
+    items: [
+      {
+        key: 'reports',
+        name: 'Reportes',
+        icon: 'chart',
+        group: true,
+        sub: [
+          { key: 'board', name: 'Reporte Board', tab: true },
+          { key: 'treasury', name: 'Decisiones / Alertas', tab: true },
+        ],
+      },
+      { key: 'ia', name: 'IA Ejecutiva', icon: 'sparkles', badge: 'PRO', tab: true },
+      { key: 'consejo', name: 'Consejo Estratégico', icon: 'scale', badge: 'IA' },
+    ],
+  },
+  {
+    section: 'Fiscal',
+    items: [
+      { key: 'fiscal', name: 'Planeación Fiscal', icon: 'calclock', badge: 'NUEVO', tab: true },
+      { key: 'sat', name: 'SAT y Fiscal', icon: 'file', badge: 'MX', badgeStyle: 'mx', group: true },
+    ],
+  },
+];
+
+/** Atributos de un módulo: botón-tab en el recorrido, elemento decorativo en el resto. */
+const attrs = (item: Item) =>
+  tabs && item.tab
+    ? {
+        role: 'tab',
+        type: 'button',
+        id: `tab-${item.key}`,
+        'aria-controls': `cap-${item.key}`,
+        'aria-selected': String(item.key === active),
+        tabindex: item.key === active ? 0 : -1,
+        'data-tab': item.key,
+      }
+    : tabs
+      ? { 'aria-hidden': 'true', 'data-static': '' }
+      : {};
+const tag = (item: Item) => (tabs && item.tab ? 'button' : 'div');
+---
+
+<div
+  class:list={['tf-side', { 'tf-side-tabs': tabs }]}
+  role={tabs ? 'tablist' : undefined}
+  aria-label={tabs ? 'Módulos de TaxnFin' : undefined}
+  aria-orientation={tabs ? 'vertical' : undefined}
+>
+  <div class="tf-side-h" aria-hidden={tabs ? 'true' : undefined}>
+    <div class="tf-logo">
+      <Logo variant="amarillo" width={120} alt="" lazy />
+      <span class="tf-bell"><Icon name="bell" /><i>3</i></span>
+    </div>
+    <p class="tf-side-l">Empresa activa</p>
+    <div class="tf-company"><Icon name="building" /><span>{COMPANY.name}</span><Icon name="down" /></div>
+  </div>
+
+  <div class="tf-nav">
+    {
+      NAV.map(({ section, items }) => (
+        <div class="tf-nav-g">
+          <p class="tf-sec" aria-hidden={tabs ? 'true' : undefined}>
+            {section}
+          </p>
+          {items.map((item) => {
+            const El = tag(item);
+            const open = tabs && !!item.sub;
+            return (
+              <>
+                <El class:list={['tf-item', { 'is-on': item.key === active }]} {...attrs(item)}>
+                  {item.icon && <Icon name={item.icon} />}
+                  <span class="tf-item-n">{item.name}</span>
+                  {item.badge && <span class:list={['tf-badge', item.badgeStyle ?? 'pro']}>{item.badge}</span>}
+                  {item.group && <Icon name={open ? 'down' : 'right'} class="tf-chev" />}
+                </El>
+                {open &&
+                  item.sub!.map((sub) => {
+                    const Sub = tag(sub);
+                    return (
+                      <Sub class:list={['tf-item tf-subitem', { 'is-on': sub.key === active }]} {...attrs(sub)}>
+                        <i class="tf-sub-dot" />
+                        <span class="tf-item-n">{sub.name}</span>
+                      </Sub>
+                    );
+                  })}
+              </>
+            );
+          })}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="tf-side-f" aria-hidden={tabs ? 'true' : undefined}>
+    <span class="tf-avatar">{COMPANY.user[0]}</span>
+    <span><b>{COMPANY.user}</b><small>{COMPANY.role} · MXN</small></span>
+  </div>
+</div>

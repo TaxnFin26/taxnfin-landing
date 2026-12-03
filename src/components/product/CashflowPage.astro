@@ -1,0 +1,146 @@
+---
+/** Cash Flow real (pages/CashflowProjections.js): el modelo semanal con su Cash Gap. */
+import Icon from '../Icon.astro';
+import { WEEKS, CF_FROM, CF_TO, CF_ROWS, MIN_CASH, CRITICAL, NET_BURN, COLLECT_RATIO, RUNWAY, mxn } from '../../data/demo';
+
+interface Props {
+  hidden?: boolean;
+}
+const { hidden = false } = Astro.props;
+
+const from = WEEKS.findIndex((w) => w.label === CF_FROM);
+const to = WEEKS.findIndex((w) => w.label === CF_TO);
+const cols = WEEKS.slice(from, to + 1);
+
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+const cell = (v: number) => (v === 0 ? '-' : mxn(v));
+const k = (values: number[]) => values.map((v) => v * 1000);
+// En móvil solo se muestran las tres últimas semanas.
+const opt = (i: number) => (i < cols.length - 3 ? 'opt' : undefined);
+const gap = cols.map((w) => (w.close < MIN_CASH ? w.close - MIN_CASH : 0));
+---
+
+<figure
+  class="tour-page"
+  data-page="cashflow"
+  hidden={hidden}
+  role="img"
+  aria-label={`Pantalla de ejemplo de Cash Flow: modelo semanal con saldo inicial, ingresos, egresos, flujo neto y saldo final por semana. En la semana ${CRITICAL.label} el saldo final baja a ${mxn(CRITICAL.close, 0)}, debajo del umbral mínimo de ${mxn(MIN_CASH, 0)}.`}
+>
+  <div class="tf-phead">
+    <div>
+      <p class="tf-ptitle">Proyecciones de Flujo de Efectivo</p>
+      <p class="tf-psub">Modelo Rolling 52 semanas | Inicio: Lunes</p>
+    </div>
+    <div class="tf-tools">
+      <span class="tf-btn"><Icon name="settings" />Configurar</span>
+      <span class="tf-btn"><Icon name="download" />Exportar Excel</span>
+      <span class="tf-btn navy"><Icon name="plus" />Agregar Concepto</span>
+    </div>
+  </div>
+
+  <div class="tf-tabs">
+    <span class="on"><Icon name="calendar" />Vista Semanal (52 semanas)</span>
+    <span>Vista Mensual</span>
+    <span>Por Cliente/Proveedor</span>
+  </div>
+
+  <div class="tf-kgrid">
+    <div class="tf-kcard bl-amber">
+      <p class="tf-kcard-t">Cash Gap Analysis</p>
+      <p><span>Umbral mínimo:</span><b class="tf-mono">{mxn(MIN_CASH)}</b></p>
+      <p><span>Semanas en riesgo:</span><b class="tf-mono c-red">1 visible</b></p>
+      <p><span>Semana crítica:</span><b class="tf-mono c-red">{CRITICAL.label}</b></p>
+    </div>
+    <div class="tf-kcard bl-blue">
+      <p class="tf-kcard-t">Runway</p>
+      <p><span>Conservador:</span><b class="tf-mono">{RUNWAY} sem ({(RUNWAY / 4.33).toFixed(1)} meses)</b></p>
+      <p><span>Proyectado:</span><b class="tf-mono c-green">Caja positiva</b></p>
+      <p><span>Net burn promedio 4 sem:</span><b class="tf-mono">{mxn(NET_BURN)}/sem</b></p>
+    </div>
+    <div class="tf-kcard bl-green opt">
+      <p class="tf-kcard-t">Indicadores Operativos</p>
+      <p><span>Runway:</span><b class="tf-mono">{RUNWAY} semanas</b></p>
+      <p><span>Ratio Cobranza/Pagos:</span><b class="tf-mono c-amber">{COLLECT_RATIO.toFixed(2)}x</b></p>
+      <p><span>Volatilidad:</span><b class="c-amber">moderada</b></p>
+    </div>
+  </div>
+
+  <div class="tf-card flush">
+    <div class="tf-navy-h">
+      <span>Modelo de Flujo de Efectivo</span>
+      <span class="tf-seg"><i class="on"><Icon name="layers" />Por Categoría</i><i>Por Proveedor/Cliente</i></span>
+    </div>
+    <table class="tf-cf tf-mono">
+      <thead>
+        <tr>
+          <th>CONCEPTO</th>
+          {
+            cols.map((w, i) => (
+              <th class:list={[w.status.toLowerCase(), opt(i)]}>
+                <b>{w.label}</b>
+                <span>{w.date}</span>
+                <em>{w.status}</em>
+              </th>
+            ))
+          }
+          <th class="total opt">TOTAL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="r-open">
+          <td>SALDO INICIAL SEMANA</td>
+          {cols.map((w, i) => <td class={opt(i)}>{mxn(w.open)}</td>)}
+          <td class="total opt">-</td>
+        </tr>
+        <tr class="r-ing">
+          <td>INGRESOS <span class="tf-tag green">S44-S47 Real</span></td>
+          {cols.map((w, i) => <td class={opt(i)}>{mxn(w.ing)}</td>)}
+          <td class="total opt">{mxn(sum(cols.map((w) => w.ing)))}</td>
+        </tr>
+        {
+          CF_ROWS.ingresos.map((row) => (
+            <tr class="r-sub g">
+              <td>└ {row.name}</td>
+              {k(row.values).map((v, i) => (
+                <td class={opt(i)}>{cell(v)}</td>
+              ))}
+              <td class="total opt">{mxn(sum(k(row.values)))}</td>
+            </tr>
+          ))
+        }
+        <tr class="r-egr">
+          <td>EGRESOS <span class="tf-tag red">S44-S47 Real</span></td>
+          {cols.map((w, i) => <td class={opt(i)}>{mxn(w.egr)}</td>)}
+          <td class="total opt">{mxn(sum(cols.map((w) => w.egr)))}</td>
+        </tr>
+        {
+          CF_ROWS.egresos.map((row) => (
+            <tr class="r-sub r">
+              <td>└ {row.name}</td>
+              {k(row.values).map((v, i) => (
+                <td class={opt(i)}>{cell(v)}</td>
+              ))}
+              <td class="total opt">{mxn(sum(k(row.values)))}</td>
+            </tr>
+          ))
+        }
+        <tr class="r-net">
+          <td>FLUJO NETO</td>
+          {cols.map((w, i) => <td class:list={[opt(i), { neg: w.net < 0 }]}>{mxn(w.net)}</td>)}
+          <td class="total opt neg">{mxn(sum(cols.map((w) => w.net)))}</td>
+        </tr>
+        <tr class="r-close">
+          <td>SALDO FINAL SEMANA</td>
+          {cols.map((w, i) => <td class:list={[opt(i), { low: w.close < MIN_CASH }]}>{mxn(w.close)}</td>)}
+          <td class="total opt">-</td>
+        </tr>
+        <tr class="r-gap">
+          <td><Icon name="alert" />CASH GAP (vs {mxn(MIN_CASH)})</td>
+          {gap.map((v, i) => <td class={opt(i)}>{v < 0 ? <b>({mxn(-v)})</b> : '-'}</td>)}
+          <td class="total opt">-</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</figure>

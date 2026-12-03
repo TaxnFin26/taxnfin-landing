@@ -1,0 +1,10 @@
+---
+/** Ícono de línea. Los símbolos viven en Icons.astro (sprite de Lucide). */
+interface Props {
+  name: string;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+---
+
+<svg class:list={['ico', className]} aria-hidden="true"><use href={`#i-${name}`}></use></svg>
