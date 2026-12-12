@@ -1223,6 +1223,14 @@ h3 {
 .form-msg:empty {
   display: none;
 }
+/* Campo trampa anti-bots: fuera de la vista y del lector de pantalla. */
+.form .hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 .form-msg.is-err {
   color: var(--error);
 }
