@@ -87,6 +87,12 @@ import Icon from './Icon.astro';
           <p class="err" id="e-rol" hidden></p>
         </div>
 
+        <!-- Campo trampa: los bots lo llenan; el backend descarta el envío si trae valor. -->
+        <div class="hp" aria-hidden="true">
+          <label for="f-website">No llenes este campo</label>
+          <input id="f-website" type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
         <button type="submit" class="btn btn-primary btn-lg btn-block">Agenda una demo</button>
         <p class="terms">Al presionar <b>Agenda una demo</b> aceptas que te contactemos para coordinar tu demo. Consulta el <a class="link" href="/aviso-de-privacidad/">aviso de privacidad</a>.</p>
         <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
@@ -99,7 +105,8 @@ import Icon from './Icon.astro';
   import { $, $$, icon } from '../scripts/dom';
 
   /* Formulario de demo → backend (fallback: correo prellenado). */
-  const API_LEADS = 'https://taxnfin1-production.up.railway.app/api/leads/demo';
+  // Mismo backend que usa cashflow.taxnfin.com (el de «taxnfin1-production» es el viejo y no tiene esta ruta).
+  const API_LEADS = 'https://taxnfin1-staging-production.up.railway.app/api/leads/demo';
 
   type Rule = (value: string) => true | string;
 
